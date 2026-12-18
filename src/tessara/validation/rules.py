@@ -9,7 +9,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterable
 import importlib
 import logging
-import inspect
+from operator import attrgetter
 import re
 from typing import Optional, Any, Callable, Generic, TypeVar, Dict, Type
 
@@ -62,7 +62,7 @@ class Rule(ABC, Generic[E]):
     """
 
     @abstractmethod
-    def check(self, *args, **kwargs) -> bool:
+    def check(self, *args: Any, **kwargs: Any) -> bool:
         """Check the validity of input values.
 
         Arguments
@@ -70,9 +70,8 @@ class Rule(ABC, Generic[E]):
         *args, **kwargs
             Input values to check (number and types of arguments depend on the rule subclass).
         """
-        pass
 
-    def get_error(self, *args, **kwargs) -> E | None:
+    def get_error(self, *args: Any, **kwargs: Any) -> E | None:
         """Create error only if validation fails.
 
         Parameters
@@ -92,7 +91,7 @@ class Rule(ABC, Generic[E]):
         return self.create_error(*args, **kwargs)  # call subclass method
 
     @abstractmethod
-    def create_error(self, *args, **kwargs) -> E:
+    def create_error(self, *args: Any, **kwargs: Any) -> E:
         """Create a specific error associated with a rule's failure.
 
         Parameters
@@ -102,7 +101,6 @@ class Rule(ABC, Generic[E]):
         **kwargs
             Keyword values describing the failed input.
         """
-        pass
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize a rule to a dictionary.
@@ -120,7 +118,7 @@ class Rule(ABC, Generic[E]):
         raise NotImplementedError("Rule serialization is not implemented for this rule.")
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any], registry: "RuleRegistry") -> "Rule":
+    def from_dict(cls, data: Dict[str, Any], registry: "RuleRegistry") -> "Rule[Any]":
         """Deserialize a rule from a dictionary.
 
         Parameters
@@ -156,7 +154,7 @@ class UnknownRule(Rule[ValidationError]):
     def __init__(self, payload: Dict[str, Any]):
         self.payload = payload
 
-    def check(self, *args, **kwargs) -> bool:
+    def check(self, *args: Any, **kwargs: Any) -> bool:
         """Return ``False`` unconditionally.
 
         Parameters
@@ -173,7 +171,7 @@ class UnknownRule(Rule[ValidationError]):
         """
         return False
 
-    def create_error(self, *args, **kwargs) -> RuleDeserializationError:
+    def create_error(self, *args: Any, **kwargs: Any) -> RuleDeserializationError:
         """Return a deserialization error wrapping the original payload.
 
         Parameters
@@ -223,6 +221,42 @@ class UnknownRule(Rule[ValidationError]):
         return cls(payload=data)
 
 
+def _type_to_spec(expected_type: type | tuple[type, ...]) -> list[dict[str, str]]:
+    """Describe one or several types by their modules and their qualified names.
+
+    Parameters
+    ----------
+    expected_type : type | tuple[type, ...]
+        Types to describe.
+
+    Returns
+    -------
+    list[dict[str, str]]
+        One description per type, under the keys ``"module"`` and ``"qualname"``.
+    """
+    types = expected_type if isinstance(expected_type, tuple) else (expected_type,)
+    return [{"module": t.__module__, "qualname": t.__qualname__} for t in types]
+
+
+def _spec_to_type(specs: list[dict[str, str]]) -> type | tuple[type, ...]:
+    """Import the types that `_type_to_spec` described.
+
+    Parameters
+    ----------
+    specs : list[dict[str, str]]
+        One description per type.
+
+    Returns
+    -------
+    type | tuple[type, ...]
+        The type itself if there is a single description, otherwise a tuple.
+    """
+    types: list[type] = [
+        attrgetter(spec["qualname"])(importlib.import_module(spec["module"])) for spec in specs
+    ]
+    return types[0] if len(types) == 1 else tuple(types)
+
+
 class RuleRegistry:
     """
     Registry for rule serialization and deserialization.
@@ -231,9 +265,9 @@ class RuleRegistry:
     """
 
     def __init__(self) -> None:
-        self._registry: Dict[str, Type[Rule]] = {}
+        self._registry: Dict[str, Type[Rule[Any]]] = {}
 
-    def register(self, rule_cls: Type[Rule], name: str | None = None) -> None:
+    def register(self, rule_cls: Type[Rule[Any]], name: str | None = None) -> None:
         """Register a rule class.
 
         Parameters
@@ -246,7 +280,7 @@ class RuleRegistry:
         key = name or rule_cls.__name__
         self._registry[key] = rule_cls
 
-    def serialize(self, rule: Rule) -> Dict[str, Any]:
+    def serialize(self, rule: Rule[Any]) -> Dict[str, Any]:
         """Serialize a rule to a dictionary.
 
         Parameters
@@ -264,7 +298,7 @@ class RuleRegistry:
             data["type"] = rule.__class__.__name__
         return data
 
-    def deserialize(self, data: Dict[str, Any]) -> Rule:
+    def deserialize(self, data: Dict[str, Any]) -> Rule[Any]:
         """Deserialize a rule from a dictionary.
 
         Parameters
@@ -301,27 +335,6 @@ class RuleRegistry:
                 payload=data,
             ) from exc
 
-    @staticmethod
-    def _type_to_spec(expected_type: type | tuple[type]) -> list[dict]:
-        if isinstance(expected_type, tuple):
-            types = expected_type
-        else:
-            types = (expected_type,)
-        return [{"module": t.__module__, "qualname": t.__qualname__} for t in types]
-
-    @staticmethod
-    def _spec_to_type(specs: list[dict]) -> type | tuple[type]:
-        types = []
-        for spec in specs:
-            module = importlib.import_module(spec["module"])
-            current = module
-            for part in spec["qualname"].split("."):
-                current = getattr(current, part)
-            types.append(current)
-        if len(types) == 1:
-            return types[0]
-        return tuple(types)
-
 
 # --- Single Value Rules ---------------------------------------------------------------------------
 
@@ -339,8 +352,9 @@ class SingleValueRule(Rule[E]):
     *single* value.
     """
 
+    # The rules on one value narrow the signatures of `Rule`, which admit any arguments.
     @abstractmethod
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:  # pylint: disable=arguments-differ
         """Check the validity of a single value.
 
         Parameters
@@ -353,10 +367,9 @@ class SingleValueRule(Rule[E]):
         bool
             ``True`` if the value is valid.
         """
-        pass
 
     @abstractmethod
-    def create_error(self, value) -> E | None:
+    def create_error(self, value: Any) -> E:  # pylint: disable=arguments-differ
         """Create the error for a single failed value.
 
         Parameters
@@ -366,10 +379,9 @@ class SingleValueRule(Rule[E]):
 
         Returns
         -------
-        E | None
+        E
             Specific validation error for the failure.
         """
-        pass
 
 
 class TypeRule(SingleValueRule[TypeValidationError]):
@@ -378,7 +390,7 @@ class TypeRule(SingleValueRule[TypeValidationError]):
 
     Parameters
     ----------
-    expected_type : type | tuple[type]
+    expected_type : type | tuple[type, ...]
         Required type(s) for the value.
 
     Raises
@@ -411,12 +423,12 @@ class TypeRule(SingleValueRule[TypeValidationError]):
     False
     """
 
-    def __init__(self, expected_type: type | tuple[type]):
+    def __init__(self, expected_type: type | tuple[type, ...]):
         if not isinstance(expected_type, (type, tuple)):
             raise TypeError(f"Expected a type or a tuple of types, got {type(expected_type)}")
         self.expected_type = expected_type
 
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:
         """Return ``True`` if *value* is an instance of the expected type.
 
         Parameters
@@ -431,7 +443,7 @@ class TypeRule(SingleValueRule[TypeValidationError]):
         """
         return isinstance(value, self.expected_type)
 
-    def create_error(self, value) -> TypeValidationError:
+    def create_error(self, value: Any) -> TypeValidationError:
         """Create a type-validation error for *value*.
 
         Parameters
@@ -456,7 +468,7 @@ class TypeRule(SingleValueRule[TypeValidationError]):
         """
         return {
             "type": "TypeRule",
-            "expected_type": RuleRegistry._type_to_spec(self.expected_type),
+            "expected_type": _type_to_spec(self.expected_type),
         }
 
     @classmethod
@@ -468,15 +480,14 @@ class TypeRule(SingleValueRule[TypeValidationError]):
         data : Dict[str, Any]
             Serialized rule payload.
         registry : RuleRegistry
-            Registry used for type resolution.
+            Rule registry (unused).
 
         Returns
         -------
         TypeRule
             Reconstructed instance.
         """
-        expected_type = registry._spec_to_type(data["expected_type"])
-        return cls(expected_type)
+        return cls(_spec_to_type(data["expected_type"]))
 
 
 class RangeRule(SingleValueRule[RangeValidationError]):
@@ -518,7 +529,7 @@ class RangeRule(SingleValueRule[RangeValidationError]):
         self.le = le
         self.lt = lt
 
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:
         """Return ``True`` if *value* falls within the configured bounds.
 
         Parameters
@@ -531,7 +542,7 @@ class RangeRule(SingleValueRule[RangeValidationError]):
         bool
             ``True`` if *value* satisfies all configured bounds.
         """
-        constraints = [
+        constraints: list[tuple[Optional[float], Callable[[Any, float], bool]]] = [
             (self.gt, lambda v, c: v > c),
             (self.ge, lambda v, c: v >= c),
             (self.lt, lambda v, c: v < c),
@@ -547,7 +558,7 @@ class RangeRule(SingleValueRule[RangeValidationError]):
             # Comparison not supported between value type and constraint type
             return False
 
-    def create_error(self, value) -> RangeValidationError:
+    def create_error(self, value: Any) -> RangeValidationError:
         """Create a range-validation error for *value*.
 
         Parameters
@@ -631,7 +642,7 @@ class PatternRule(SingleValueRule[PatternValidationError]):
         except re.error as exc:
             raise ValueError(f"Invalid regex pattern: {pattern}") from exc
 
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:
         """Return ``True`` if *value* matches the compiled pattern.
 
         Parameters
@@ -646,7 +657,7 @@ class PatternRule(SingleValueRule[PatternValidationError]):
         """
         return bool(self.pattern.match(str(value)))
 
-    def create_error(self, value) -> PatternValidationError:
+    def create_error(self, value: Any) -> PatternValidationError:
         """Create a pattern-validation error for *value*.
 
         Parameters
@@ -711,10 +722,10 @@ class OptionRule(SingleValueRule[OptionValidationError]):
     False
     """
 
-    def __init__(self, options: Iterable):
+    def __init__(self, options: Iterable[Any]):
         self.options = set(options)  # convert to set for faster lookup
 
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:
         """Return ``True`` if *value* belongs to the allowed options.
 
         Parameters
@@ -729,7 +740,7 @@ class OptionRule(SingleValueRule[OptionValidationError]):
         """
         return value in self.options
 
-    def create_error(self, value) -> OptionValidationError:
+    def create_error(self, value: Any) -> OptionValidationError:
         """Create an option-validation error for *value*.
 
         Parameters
@@ -799,7 +810,7 @@ class CustomRule(SingleValueRule[CustomValidationError]):
     def __init__(self, func: Callable[[Any], bool]):
         self.func = func
 
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:
         """Return ``True`` if the custom function accepts *value*.
 
         Parameters
@@ -814,7 +825,7 @@ class CustomRule(SingleValueRule[CustomValidationError]):
         """
         return self.func(value)
 
-    def create_error(self, value) -> CustomValidationError:
+    def create_error(self, value: Any) -> CustomValidationError:
         """Create a custom-validation error for *value*.
 
         Parameters
@@ -909,7 +920,7 @@ class AndRule(SingleValueRule[CompositeValidationError]):
     True
     """
 
-    def __init__(self, *rules: SingleValueRule):
+    def __init__(self, *rules: SingleValueRule[Any]):
         if not rules:
             raise ValueError("AndRule requires at least one sub-rule.")
         for rule in rules:
@@ -917,7 +928,7 @@ class AndRule(SingleValueRule[CompositeValidationError]):
                 raise TypeError(f"All rules must be SingleValueRule instances, got {type(rule)}")
         self.rules = list(rules)
 
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:
         """Return ``True`` if all sub-rules accept *value*.
 
         Parameters
@@ -932,7 +943,7 @@ class AndRule(SingleValueRule[CompositeValidationError]):
         """
         return all(rule.check(value) for rule in self.rules)
 
-    def create_error(self, value) -> CompositeValidationError:
+    def create_error(self, value: Any) -> CompositeValidationError:
         """Collect errors from all failing sub-rules.
 
         Parameters
@@ -984,7 +995,8 @@ class AndRule(SingleValueRule[CompositeValidationError]):
             Reconstructed instance.
         """
         rules = [registry.deserialize(rule_data) for rule_data in data.get("rules", [])]
-        return cls(*rules)
+        # The constructor rejects a rule that does not check a single value.
+        return cls(*rules)  # type: ignore[arg-type]
 
 
 class OrRule(SingleValueRule[CompositeValidationError]):
@@ -1027,7 +1039,7 @@ class OrRule(SingleValueRule[CompositeValidationError]):
     True
     """
 
-    def __init__(self, *rules: SingleValueRule):
+    def __init__(self, *rules: SingleValueRule[Any]):
         if not rules:
             raise ValueError("OrRule requires at least one sub-rule.")
         for rule in rules:
@@ -1035,7 +1047,7 @@ class OrRule(SingleValueRule[CompositeValidationError]):
                 raise TypeError(f"All rules must be SingleValueRule instances, got {type(rule)}")
         self.rules = list(rules)
 
-    def check(self, value) -> bool:
+    def check(self, value: Any) -> bool:
         """Return ``True`` if at least one sub-rule accepts *value*.
 
         Parameters
@@ -1050,7 +1062,7 @@ class OrRule(SingleValueRule[CompositeValidationError]):
         """
         return any(rule.check(value) for rule in self.rules)
 
-    def create_error(self, value) -> CompositeValidationError:
+    def create_error(self, value: Any) -> CompositeValidationError:
         """Collect errors from all failing sub-rules.
 
         Parameters
@@ -1102,13 +1114,16 @@ class OrRule(SingleValueRule[CompositeValidationError]):
             Reconstructed instance.
         """
         rules = [registry.deserialize(rule_data) for rule_data in data.get("rules", [])]
-        return cls(*rules)
+        # The constructor rejects a rule that does not check a single value.
+        return cls(*rules)  # type: ignore[arg-type]
 
 
 # --- Multi Value Rules ----------------------------------------------------------------------------
 
 
-class MultiValueRule(Rule[RelationValidationError]):
+# A rule on a function has no serialized form: the refusals of `to_dict` and `from_dict` in `Rule`
+# apply to it.
+class MultiValueRule(Rule[RelationValidationError]):  # pylint: disable=abstract-method
     """
     Rule checking a relationship or dependency between multiple parameters.
 
@@ -1149,7 +1164,7 @@ class MultiValueRule(Rule[RelationValidationError]):
     def __init__(self, func: Callable[..., bool]):
         self.func = func
 
-    def check(self, *args, **kwargs) -> bool:
+    def check(self, *args: Any, **kwargs: Any) -> bool:
         """Delegate to the wrapped function.
 
         Parameters
@@ -1166,7 +1181,7 @@ class MultiValueRule(Rule[RelationValidationError]):
         """
         return self.func(*args, **kwargs)
 
-    def create_error(self, *args, **kwargs) -> RelationValidationError:
+    def create_error(self, *args: Any, **kwargs: Any) -> RelationValidationError:
         """Create a relation-validation error for the given values.
 
         Parameters

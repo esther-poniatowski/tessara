@@ -29,7 +29,7 @@ class ReportEntry:
     """Name of the rule that was checked."""
 
     targets: Targets
-    """Specification of the parameter(s) to validate, by their names in the ParameterSet instance."""
+    """Parameter(s) to validate, by their names in the ParameterSet instance."""
 
     success: Optional[bool] = None
     """Outcome of the validation process. ``True`` if the check passed,
@@ -55,12 +55,15 @@ class ValidationRecorder:
 
     SUCCESS_FLAG = "PASSED"
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.report: List[ReportEntry] = []
         self.errors: List[ValidationError] = []
 
     def record(
-        self, rule: Rule, targets: Targets, error: Optional[ValidationError | CheckError] = None
+        self,
+        rule: Rule[Any],
+        targets: Targets,
+        error: Optional[ValidationError | CheckError] = None,
     ) -> None:
         """
         Register a validation check in the report.
@@ -75,13 +78,12 @@ class ValidationRecorder:
             Error object if the validation check failed.
             If None, the check passed successfully.
         """
-        success = error is None
-        if not success:
+        if error is not None:
             self.errors.append(error)  # collect error
             message = error.message  # get message from error
         else:
             message = self.SUCCESS_FLAG  # default message if no error
-        self.report.append(ReportEntry(rule.__class__.__name__, targets, success, message))
+        self.report.append(ReportEntry(rule.__class__.__name__, targets, error is None, message))
 
     def get_report(self) -> List[ReportEntry]:
         """Retrieve the complete validation report.
@@ -135,8 +137,9 @@ class Checker:
     ARGS_MODE = "args"
     KWARGS_MODE = "kwargs"
 
-    def __init__(self, rule: Rule, targets: Targets) -> None:
+    def __init__(self, rule: Rule[Any], targets: Targets) -> None:
         self.rule = rule
+        self.targets: dict[str, str] | tuple[str, ...]
         if isinstance(targets, Mapping):
             self.argument_mode = self.KWARGS_MODE
             self.targets = dict(targets)
@@ -166,13 +169,10 @@ class Checker:
             If the targets are specified in a dictionary, the method returns a dictionary of values
             with the same keys.
         """
-        if self.argument_mode == self.ARGS_MODE:  # `args` mode
-            tree = ParameterTree(params)
-            return [tree.get_value(name) for name in self.targets]
         tree = ParameterTree(params)
-        return {
-            alias: tree.get_value(name) for name, alias in self.targets.items()
-        }  # `kwargs` mode
+        if isinstance(self.targets, dict):  # `kwargs` mode
+            return {alias: tree.get_value(name) for name, alias in self.targets.items()}
+        return [tree.get_value(name) for name in self.targets]  # `args` mode
 
     def check(self, params: ParameterSet) -> ValidationError | None:
         """
@@ -195,9 +195,12 @@ class Checker:
             Method to generate the output of a rule check.
         """
         values = self.bind_targets(params)
-        if self.argument_mode == self.ARGS_MODE:  # `args` mode
-            return self.rule.get_error(*values)
-        return self.rule.get_error(**values)  # `kwargs` mode
+        error: ValidationError | None
+        if isinstance(values, dict):  # `kwargs` mode
+            error = self.rule.get_error(**values)
+        else:  # `args` mode
+            error = self.rule.get_error(*values)
+        return error
 
 
 class Validator:
@@ -248,18 +251,21 @@ class Validator:
             Checks to perform on the parameters, before any filtering.
         """
         checks: List[Checker] = []
+        # A parameter admits each object that follows the protocol of the rules, whereas `Checker`
+        # names their base class.
         for name, param in self.params.items():  # all Param instances in the set
             for rule in param.rules:  # one check per rule for each parameter
-                checks.append(Checker(rule, targets=[name]))
-        for rule, targets in self.params.relation_rules:  # all global rules in the set
-            checks.append(Checker(rule, targets))
+                checks.append(Checker(rule, targets=[name]))  # type: ignore[arg-type]
+        for relation, targets in self.params.relation_rules:  # all global rules in the set
+            checks.append(Checker(relation, targets))  # type: ignore[arg-type]
         return checks
 
+    # `filter` is a public name of the validator.
     @staticmethod
-    def filter(
+    def filter(  # pylint: disable=disallowed-name
         checks: List[Checker],
-        include_only: Optional[Iterable[Rule]] = None,
-        exclude: Optional[Iterable[Rule]] = None,
+        include_only: Optional[Iterable[Rule[Any]]] = None,
+        exclude: Optional[Iterable[Rule[Any]]] = None,
     ) -> List[Checker]:
         """
         Filter the checks to perform on the parameters based on the rule type.
@@ -269,8 +275,8 @@ class Validator:
         checks : List[Checker]
             Checks to filter based on the rule type.
         include_only : Iterable[Rule]
-            Rule types to include exclusively in the checks. It takes precedence over the ``exclude``
-            argument if both are provided.
+            Rule types to include exclusively in the checks. It takes precedence over the
+            ``exclude`` argument if both are provided.
         exclude : Iterable[Rule]
             Rule types to exclude from the checks, if the ``only`` argument is not provided.
 
@@ -287,8 +293,8 @@ class Validator:
 
     def validate(
         self,
-        include_only: Optional[Iterable[Rule]] = None,
-        exclude: Optional[Iterable[Rule]] = None,
+        include_only: Optional[Iterable[Rule[Any]]] = None,
+        exclude: Optional[Iterable[Rule[Any]]] = None,
     ) -> bool:
         """
         Execute the full validation process over a set of parameters and rules.
@@ -329,7 +335,8 @@ class Validator:
             rule, targets = chk.rule, chk.targets
             try:  # catch rule outcomes
                 error = chk.check(self.params)  # ValidationError or None
-            except Exception as exc:  # catch execution errors (no rule outcome)
+            # A rule runs the code of its author, so any error is recorded as a failed execution.
+            except Exception as exc:  # pylint: disable=broad-exception-caught
                 error = CheckError(exc)
             # Record the outcome of the check
             self.recorder.record(rule, targets, error)

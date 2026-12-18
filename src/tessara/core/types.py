@@ -1,12 +1,12 @@
 """Shared type definitions for the tessara framework."""
 
 from collections.abc import Iterable, Mapping
-from typing import Any, Dict, List, Protocol, Tuple, TypeAlias, runtime_checkable
+from typing import Any, Dict, Protocol, Tuple, TypeAlias, runtime_checkable
 
 # --- Type Aliases ---------------------------------------------------------------------------------
 
 Targets: TypeAlias = Iterable[str] | Mapping[str, str]
-"""Specification of target parameters by name, as either a list of strings or a mapping of strings."""
+"""Specification of target parameters by name, either a list of strings or a mapping of strings."""
 
 
 # --- Protocols ------------------------------------------------------------------------------------

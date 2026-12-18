@@ -48,7 +48,8 @@ def _print_version(value: bool) -> None:
 
 @app.callback()
 def main_callback(
-    version: bool = typer.Option(
+    # Typer reads the option from the signature, and the eager callback handles its value.
+    version: bool = typer.Option(  # pylint: disable=unused-argument
         False,
         "--version",
         "-v",

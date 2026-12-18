@@ -1,7 +1,8 @@
 """Parameter assignment from configuration sources."""
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, List, Protocol, Union
+from typing import Any, Protocol, Union
 
 from tessara.core.parameters import ParameterSet, Param, ParamGrid
 from tessara.core.errors.handling import UnknownParameterError
@@ -16,7 +17,7 @@ class Config(Protocol):
     Provide a dictionary-like interface to access configuration values.
     """
 
-    def keys(self) -> List[str]:
+    def keys(self) -> Iterable[str]:
         """Return the configuration keys."""
         ...
 
@@ -26,6 +27,8 @@ class Config(Protocol):
 
 
 class _AssignmentStrategy(Protocol):
+    """Assignment of a configuration value to one kind of parameter node."""
+
     def supports(self, target: object) -> bool:
         """Return ``True`` if this strategy can handle *target*.
 
@@ -41,7 +44,7 @@ class _AssignmentStrategy(Protocol):
         """
         ...
 
-    def apply(
+    def assign(
         self,
         assigner: "ParamAssigner",
         target: object,
@@ -71,6 +74,8 @@ class _AssignmentStrategy(Protocol):
 
 
 class _ParamStrategy:
+    """Assignment of a value to a ``Param``."""
+
     def supports(self, target: object) -> bool:
         """Return ``True`` for Param targets.
 
@@ -86,7 +91,8 @@ class _ParamStrategy:
         """
         return isinstance(target, Param)
 
-    def apply(
+    # The signature is that of `_AssignmentStrategy`, and a single value needs a part of it.
+    def assign(  # pylint: disable=unused-argument
         self,
         assigner: "ParamAssigner",
         target: object,
@@ -117,6 +123,8 @@ class _ParamStrategy:
 
 
 class _ParamGridStrategy:
+    """Assignment of the values to sweep to a ``ParamGrid``."""
+
     def supports(self, target: object) -> bool:
         """Return ``True`` for ParamGrid targets.
 
@@ -132,7 +140,8 @@ class _ParamGridStrategy:
         """
         return isinstance(target, ParamGrid)
 
-    def apply(
+    # The signature is that of `_AssignmentStrategy`, and a grid needs a part of it.
+    def assign(  # pylint: disable=unused-argument
         self,
         assigner: "ParamAssigner",
         target: object,
@@ -172,6 +181,8 @@ class _ParamGridStrategy:
 
 
 class _ParameterSetStrategy:
+    """Assignment of a configuration section to a nested ``ParameterSet``."""
+
     def supports(self, target: object) -> bool:
         """Return ``True`` for ParameterSet targets.
 
@@ -187,7 +198,7 @@ class _ParameterSetStrategy:
         """
         return isinstance(target, ParameterSet)
 
-    def apply(
+    def assign(
         self,
         assigner: "ParamAssigner",
         target: object,
@@ -215,14 +226,34 @@ class _ParameterSetStrategy:
         """
         assert isinstance(target, ParameterSet)
         config = _as_config(value, path)
+        # The strategy belongs to the assigner, which calls it on each nested set.
+        # pylint: disable-next=protected-access
         assigner._apply_config_recursive(target, config, recursive, strict, path=path)
 
 
 def _as_config(value: Any, path: str) -> Config:
-    if isinstance(value, dict):
-        return value
+    """Return the configuration of a nested set, and reject a value that is not a mapping.
+
+    Parameters
+    ----------
+    value : Any
+        Configuration value found at *path*.
+    path : str
+        Dot-separated path of the nested set, for the error message.
+
+    Returns
+    -------
+    Config
+        The value itself.
+
+    Raises
+    ------
+    TypeError
+        If the value has no keys.
+    """
     if hasattr(value, "keys") and hasattr(value, "__getitem__"):
-        return value
+        config: Config = value
+        return config
     raise TypeError(
         f"Config value for nested ParameterSet '{path or '<root>'}' must be a mapping-like object, "
         f"got {type(value).__name__}."
@@ -374,9 +405,29 @@ class ParamAssigner:
         strict: bool,
         path: str,
     ) -> None:
+        """Assign a value to a node through the first strategy that supports its type.
+
+        Parameters
+        ----------
+        target : object
+            Parameter node to assign to.
+        value : Any
+            Configuration value to apply.
+        recursive : bool
+            Whether to recurse into nested sets.
+        strict : bool
+            Whether to validate values and reject unknown keys.
+        path : str
+            Dot-separated path for error messages.
+
+        Raises
+        ------
+        TypeError
+            If no strategy supports the node.
+        """
         for strategy in self._strategies:
             if strategy.supports(target):
-                strategy.apply(self, target, value, recursive, strict, path)
+                strategy.assign(self, target, value, recursive, strict, path)
                 return
         raise TypeError(f"Unsupported parameter node at '{path}': {type(target).__name__}")
 
@@ -422,13 +473,13 @@ class ParamAssigner:
         config = load_yaml(path, prefer_omegaconf=prefer_omegaconf)
         return self.from_dict(config, strict=strict)
 
-    def from_dict(self, data: dict, strict: bool = False) -> "ParamAssigner":
+    def from_dict(self, data: dict[str, Any], strict: bool = False) -> "ParamAssigner":
         """
         Apply configuration from a dictionary.
 
         Parameters
         ----------
-        data : dict
+        data : dict[str, Any]
             Dictionary of parameter names to values.
         strict : bool, default False
             If True, raise on unknown config keys.

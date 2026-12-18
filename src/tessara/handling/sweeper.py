@@ -1,7 +1,7 @@
 """Parameter sweep generation over grids."""
 
 from itertools import product
-from typing import Any, List, Iterator, Generator
+from typing import List, Iterator, Generator
 
 from tessara.core.parameters import ParameterSet, ParamGrid, Param
 from tessara.handling.tree import ParameterTree

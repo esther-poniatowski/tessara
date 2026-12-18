@@ -53,7 +53,7 @@ class TypeValidationError(ValidationError):
     ----------
     value : Any
         The value that failed type validation.
-    expected_type : type | tuple[type]
+    expected_type : type | tuple[type, ...]
         The required type(s).
 
     Examples
@@ -73,7 +73,7 @@ class TypeValidationError(ValidationError):
     TypeValidationError: Type 'int' for value 1, required 'str' or 'float'.
     """
 
-    def __init__(self, value: Any, expected_type: type | tuple[type]):
+    def __init__(self, value: Any, expected_type: type | tuple[type, ...]):
         self.value = value
         self.expected_type = expected_type
         super().__init__()  # call ValidationError constructor
@@ -151,8 +151,8 @@ class RangeValidationError(ValidationError):
             f"< {self.lt}" if self.lt is not None else None,
             f"<= {self.le}" if self.le is not None else None,
         ]
-        constraints = [c for c in constraints if c]
-        return f"Value {self.value} out of bounds: required {' and '.join(constraints)}."
+        required = " and ".join(c for c in constraints if c)
+        return f"Value {self.value} out of bounds: required {required}."
 
 
 class PatternValidationError(ValidationError):
@@ -304,14 +304,16 @@ class RelationValidationError(ValidationError):
     >>> raise RelationValidationError(is_greater_than, args=[1, 2])
     Traceback (most recent call last):
     ...
-    RelationValidationError: Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`.
+    RelationValidationError: Values do not satisfy the relation when calling
+    `is_greater_than(x=1, y=2)`.
 
     Pass values as keyword arguments:
 
     >>> raise RelationValidationError(is_greater_than, kwargs={'x': 1, 'y': 2})
     Traceback (most recent call last):
     ...
-    RelationValidationError: Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`.
+    RelationValidationError: Values do not satisfy the relation when calling
+    `is_greater_than(x=1, y=2)`.
     """
 
     def __init__(
@@ -341,10 +343,15 @@ class RelationValidationError(ValidationError):
                 f"Values do not satisfy the relation when calling `{func_name}({formatted_args})`."
             )
         except (TypeError, ValueError, AttributeError):  # fallback if binding fails
-            return f"Values {self.args or self.kwargs} do not satisfy the relational validation function '{func_name}'."
+            return (
+                f"Values {self.args or self.kwargs} do not satisfy "
+                f"the relational validation function '{func_name}'."
+            )
 
 
-def bind_function_arguments(func: Callable[..., bool], *args, **kwargs) -> inspect.BoundArguments:
+def bind_function_arguments(
+    func: Callable[..., bool], *args: Any, **kwargs: Any
+) -> inspect.BoundArguments:
     """
     Bind arguments to a function signature.
 
@@ -403,7 +410,7 @@ class CompositeValidationError(ValidationError):
 
     Parameters
     ----------
-    errors : list
+    errors : list[ValidationError]
         Individual errors from the sub-rules that failed.
     operator : str
         The logical operator ('AND' or 'OR').
@@ -415,7 +422,7 @@ class CompositeValidationError(ValidationError):
 
     def __init__(
         self,
-        errors: list,
+        errors: list[ValidationError],
         operator: str,
         value: Any = None,
         rule_ids: Optional[list[str]] = None,
@@ -446,12 +453,12 @@ class CompositeValidationError(ValidationError):
             f"Failed rules: [{failed_rules}]. Details: {'; '.join(messages)}"
         )
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         """Serialize the composite error to a dictionary.
 
         Returns
         -------
-        dict
+        dict[str, Any]
             Dictionary representation of the error.
         """
         return {

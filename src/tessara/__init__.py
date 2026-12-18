@@ -51,4 +51,7 @@ def info() -> str:
     str
         One-line summary of package name, version, OS, and Python version.
     """
-    return f"{__package__} {__version__} | Platform: {platform.system()} Python {platform.python_version()}"
+    return (
+        f"{__package__} {__version__} | Platform: {platform.system()} "
+        f"Python {platform.python_version()}"
+    )

@@ -113,14 +113,15 @@ class ParameterTree:
         node : ParameterNode
             New node to insert at the given path.
         """
+        # The data hold each kind of node, whereas `ParameterSet` declares only `Param`.
         parts = path.split(".")
         if len(parts) == 1:
-            self.root.data[parts[0]] = node
+            self.root.data[parts[0]] = node  # type: ignore[assignment]
             return
         parent = resolve_path(self.root, ".".join(parts[:-1]))
         if not isinstance(parent, ParameterSet):
             raise UnknownParameterError(f"No parameter '{path}' in the ParameterSet.")
-        parent.data[parts[-1]] = node
+        parent.data[parts[-1]] = node  # type: ignore[assignment]
 
     @staticmethod
     def merge(original: ParameterSet, other: ParameterSet, override: bool = False) -> ParameterSet:

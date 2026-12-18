@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 
-def load_yaml(path: str | Path, prefer_omegaconf: bool = True) -> dict:
+def load_yaml(path: str | Path, prefer_omegaconf: bool = True) -> dict[str, Any]:
     """
     Load configuration from YAML with optional OmegaConf resolution.
 
@@ -22,7 +22,7 @@ def load_yaml(path: str | Path, prefer_omegaconf: bool = True) -> dict:
 
     Returns
     -------
-    dict
+    dict[str, Any]
         Loaded configuration.
 
     Raises
@@ -40,16 +40,20 @@ def load_yaml(path: str | Path, prefer_omegaconf: bool = True) -> dict:
 
     last_error: Exception | None = None
     for loader in loaders:
+        # Each loader is imported in turn, so that one can replace the other if it is missing.
+        config: dict[str, Any] | None
         try:
             if loader == "omegaconf":
-                from omegaconf import OmegaConf
+                from omegaconf import OmegaConf  # pylint: disable=import-outside-toplevel
 
-                config = OmegaConf.load(path)
-                config = OmegaConf.to_container(config, resolve=True)
+                # A configuration file holds a mapping, whereas OmegaConf also reads a list.
+                config = OmegaConf.to_container(  # type: ignore[assignment]
+                    OmegaConf.load(path), resolve=True
+                )
             else:
-                import yaml
+                import yaml  # pylint: disable=import-outside-toplevel
 
-                with open(path) as f:
+                with open(path, encoding="utf-8") as f:
                     config = yaml.safe_load(f)
             return config or {}
         except ImportError as exc:

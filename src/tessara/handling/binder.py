@@ -19,7 +19,7 @@ class ParamBinder:
     def __init__(self, params: ParameterSet) -> None:
         self.params = params
 
-    def query(self, func: Callable) -> inspect.BoundArguments:
+    def query(self, func: Callable[..., Any]) -> inspect.BoundArguments:
         """
         Query the parameters based on a function signature.
 
@@ -61,7 +61,7 @@ class ParamBinder:
         bound_args = sig.bind_partial(**filtered_params)
         return bound_args
 
-    def call(self, func: Callable) -> Any:
+    def call(self, func: Callable[..., Any]) -> Any:
         """
         Call a function with the parameters matching its signature.
 

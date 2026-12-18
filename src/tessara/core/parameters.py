@@ -24,33 +24,34 @@ from tessara.core.types import (
     Targets,
     RelationRule,
 )
+from tessara.validation.rules import DEFAULT_RULE_REGISTRY
 
 
 class _Unset:
     """Sentinel class to distinguish 'not set' from 'explicitly set to None'."""
 
-    _instance = None
+    _instance: "_Unset | None" = None
 
-    def __new__(cls):
+    def __new__(cls) -> "_Unset":
         # Singleton pattern - same instance survives deepcopy type checks
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return "<UNSET>"
 
     def __bool__(self) -> bool:
         return False
 
-    def __copy__(self):
+    def __copy__(self) -> "_Unset":
         return self
 
-    def __deepcopy__(self, memo):
+    def __deepcopy__(self, memo: Dict[int, Any]) -> "_Unset":
         # Return the same singleton instance on deepcopy
         return self
 
-    def __reduce__(self):
+    def __reduce__(self) -> tuple[type["_Unset"], tuple[()]]:
         return (self.__class__, ())
 
 
@@ -94,7 +95,7 @@ def resolve_path(
         If any segment of the path does not exist in the structure.
     """
     parts = path.split(".")
-    obj: Any = params
+    obj: Param | ParameterSet = params
     for part in parts:
         if isinstance(obj, ParameterSet) and part in obj.data:
             obj = obj.data[part]
@@ -312,17 +313,11 @@ class Param:
         >>> param.to_dict()
         {'value': None, 'default': 10, 'rules': [{'type': 'TypeRule'}, ...]}
         """
-        if registry is not None:
-            serialized_rules = [registry.serialize(rule) for rule in self.rules]
-        else:
-            # Lazy import to avoid circular dependency; only needed for default serialization
-            from tessara.validation.rules import DEFAULT_RULE_REGISTRY
-
-            serialized_rules = [DEFAULT_RULE_REGISTRY.serialize(rule) for rule in self.rules]
+        serializer: RuleRegistryProtocol = DEFAULT_RULE_REGISTRY if registry is None else registry
         return {
             "value": None if self._value is _UNSET else self._value,
             "default": self.default,
-            "rules": serialized_rules,
+            "rules": [serializer.serialize(rule) for rule in self.rules],
         }
 
     @classmethod
@@ -354,8 +349,6 @@ class Param:
         5
         """
         if registry is None:
-            from tessara.validation.rules import DEFAULT_RULE_REGISTRY
-
             registry = DEFAULT_RULE_REGISTRY
         rules_data = data.get("rules", [])
         rules = [registry.deserialize(rule_data) for rule_data in rules_data]
@@ -427,7 +420,9 @@ class ParameterSet(UserDict[str, Param]):
     # Attributes that belong to the object itself, not to be treated as parameter keys
     _RESERVED_ATTRS = frozenset({"data", "relation_rules", "_RESERVED_ATTRS"})
 
-    def __init__(self, *args, relation_rules: Optional[List[RelationRule]] = None, **kwargs):
+    def __init__(
+        self, *args: Any, relation_rules: Optional[List[RelationRule]] = None, **kwargs: Any
+    ) -> None:
         super().__init__()  # initialize with the parent class constructor (UserDict)
         candidates = args[0] if args and isinstance(args[0], dict) else kwargs
         for param in candidates:
@@ -440,7 +435,7 @@ class ParameterSet(UserDict[str, Param]):
             else:
                 raise TypeError("Pass rules in an iterable")
 
-    def add(self, name: str, param: Any):
+    def add(self, name: str, param: Any) -> None:
         """
         Add a new parameter in the set with a unique name.
 
@@ -455,11 +450,12 @@ class ParameterSet(UserDict[str, Param]):
         if name in self.data:
             raise OverrideParameterError(f"Parameter '{name}' already exists in the ParameterSet.")
         if isinstance(param, (Param, ParameterSet, ParamGrid)):
-            self.data[name] = param
+            # The data also hold nested sets and grids, which the base class does not state.
+            self.data[name] = param  # type: ignore[assignment]
         else:  # convert to Param object with the provided value as the default
             self.data[name] = Param(default=param)
 
-    def remove(self, name: str):
+    def remove(self, name: str) -> None:
         """Remove a parameter from the set by its name.
 
         Parameters
@@ -586,7 +582,8 @@ class ParameterSet(UserDict[str, Param]):
                 f"Use add() to create new parameters."
             )
 
-    def get(self, name: str) -> Any:
+    # Contrary to a mapping, the set returns the value of the parameter and takes no default.
+    def get(self, name: str) -> Any:  # type: ignore[override]  # pylint: disable=arguments-differ
         """
         Retrieve the *value* of a parameter by its name.
 
@@ -824,8 +821,9 @@ class ParameterSet(UserDict[str, Param]):
             if isinstance(value, dict):
                 # Check if it's a nested ParameterSet or a Param serialization
                 if values_only or not any(k in value for k in ("value", "default", "rules")):
-                    # Nested dictionary -> nested ParameterSet
-                    params.data[name] = cls.from_dict(value, values_only=values_only)
+                    # Nested dictionary -> nested ParameterSet, which the base class does not state
+                    nested = cls.from_dict(value, values_only=values_only)
+                    params.data[name] = nested  # type: ignore[assignment]
                 else:
                     # Param serialization format
                     params.data[name] = Param.from_dict(value)
