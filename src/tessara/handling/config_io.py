@@ -31,6 +31,8 @@ def load_yaml(path: str | Path, prefer_omegaconf: bool = True) -> dict[str, Any]
         If the YAML file does not exist at *path*.
     ImportError
         If neither ``omegaconf`` nor ``pyyaml`` is installed.
+    TypeError
+        If the file holds a list, or a single value that PyYAML reads, instead of a mapping.
     """
     path = Path(path)
     if not path.exists():
@@ -41,24 +43,27 @@ def load_yaml(path: str | Path, prefer_omegaconf: bool = True) -> dict[str, Any]
     last_error: Exception | None = None
     for loader in loaders:
         # Each loader is imported in turn, so that one can replace the other if it is missing.
-        config: dict[str, Any] | None
+        config: Any
         try:
             if loader == "omegaconf":
                 from omegaconf import OmegaConf  # pylint: disable=import-outside-toplevel
 
-                # A configuration file holds a mapping, whereas OmegaConf also reads a list.
-                config = OmegaConf.to_container(  # type: ignore[assignment]
-                    OmegaConf.load(path), resolve=True
-                )
+                config = OmegaConf.to_container(OmegaConf.load(path), resolve=True)
             else:
                 import yaml  # pylint: disable=import-outside-toplevel
 
                 with open(path, encoding="utf-8") as f:
                     config = yaml.safe_load(f)
-            return config or {}
         except ImportError as exc:
             last_error = exc
             continue
+        if config is None:  # empty file
+            return {}
+        if not isinstance(config, dict):
+            raise TypeError(
+                f"Configuration file {path} must hold a mapping, got {type(config).__name__}."
+            )
+        return config
 
     raise ImportError(
         "Either 'omegaconf' or 'pyyaml' is required for YAML loading."
