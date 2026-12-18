@@ -365,6 +365,14 @@ class TestParamSweeper:
             {"lr": 0.001, "model": {"options": {}}},
         ]
 
+    def test_sweep_values_from_a_generator(self):
+        """The sweep values can be read several times, whatever iterable provides them."""
+        grid = ParamGrid(Param(), sweep_values=(10**-k for k in (1, 2)))
+        sweeper = ParamSweeper(ParameterSet(lr=grid))
+        assert len(sweeper) == 2
+        assert [combo.get("lr") for combo in sweeper] == [0.1, 0.01]
+        assert [combo.get("lr") for combo in sweeper] == [0.1, 0.01]
+
 
 class TestParameterTree:
     """Tests for the traversal of nested sets."""
@@ -375,6 +383,13 @@ class TestParameterTree:
         assert [path for path, _ in ParameterTree(params).iter_leaf_nodes()] == ["a"]
         assert not list(ParameterTree(params).iter_leaf_nodes(ParameterSet()))
         assert not list(ParameterTree(ParameterSet()).iter_leaf_nodes())
+
+
+def test_set_precedence_from_a_generator():
+    """The check of the names does not consume the generator of the precedence."""
+    composer = ParamComposer(low=ParameterSet(a=1), high=ParameterSet(a=2))
+    composer.set_precedence(name for name in ["high", "low"])
+    assert composer.compose().to_dict(values_only=True) == {"a": 1}
 
 
 if __name__ == "__main__":

@@ -51,6 +51,7 @@ class ParamComposer:
         ValueError
             If the precedence list does not include all the names of the parameter sets.
         """
+        precedence = list(precedence)  # the check would consume an iterator
         missing = set(self.params.keys()) - set(precedence)
         if missing:
             raise ValueError(

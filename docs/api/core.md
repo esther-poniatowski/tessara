@@ -307,8 +307,8 @@ Create a parameter set with two parameters:
 
 ```pycon
 >>> params = ParameterSet(
-...     param1=Param(default=42, rules=RangeRule(gt=0)),
-...     param2=Param(rules=TypeRule(str))
+...     param1=Param(default=42, rules=[RangeRule(gt=0)]),
+...     param2=Param(rules=[TypeRule(str)])
 ... )
 ```
 
@@ -421,12 +421,14 @@ Register a relation rule between multiple parameters, for cross-parameter depend
 
 * **Parameters:**
   * **rule** ([*MultiValueRuleProtocol*](#tessara.core.types.MultiValueRuleProtocol)) – Relational validation rule to apply to the parameters.
-  * **targets** (*Targets*) – Names of the parameters targeted by the rule (list or mapping).
+  * **targets** (*Targets*) – Names of the parameters targeted by the rule (iterable or mapping). The set keeps its
+    own copy of the names.
 
 ### Notes
 
 The format of the targets determines the internal call to the rule function.
-If the targets are provided as a list, the parameters are passed as positional arguments.
+If the targets are provided as a list, or as another iterable, the parameters are passed as
+positional arguments.
 If the targets are provided as a dictionary, the parameters are passed as keyword arguments.
 
 ### Examples
@@ -543,7 +545,7 @@ at runtime, for instance to define sweep values from a configuration object.
 
 * **Parameters:**
   * **param** ([*Param*](#tessara.core.parameters.Param)) – Underlying parameter that defines validation rules.
-  * **sweep_values** (*List* *[**Any* *]* *,* *optional*) – Values over which the parameter should be swept.
+  * **sweep_values** (*Iterable* *[**Any* *]* *,* *optional*) – Values over which the parameter should be swept. The grid keeps its own list of them.
   * **policy** ([*SweepMaterializationPolicy*](#tessara.core.parameters.SweepMaterializationPolicy) *,* *optional*) – Policy controlling how sweep candidates become concrete Param objects.
 
 ### Examples
@@ -551,7 +553,7 @@ at runtime, for instance to define sweep values from a configuration object.
 Define a parameter sweep:
 
 ```pycon
->>> param = ParamGrid(Param(rules=TypeRule(int)), sweep_values=[1, 2, 3])
+>>> param = ParamGrid(Param(rules=[TypeRule(int)]), sweep_values=[1, 2, 3])
 ```
 
 <a id="tessara.core.parameters.ParamGrid.register_rule"></a>

@@ -131,3 +131,26 @@ def test_strict_assignment_raises_a_validation_error() -> None:
     with pytest.raises(ValidationError, match="3 is odd"):
         param.set(3, strict=True)
     assert param.get() == 2
+
+
+# --- Registration of relations --------------------------------------------------------------------
+
+
+def test_relation_targets_from_a_generator() -> None:
+    """The check of the names does not consume the generator of the targets."""
+    params = ParameterSet(low=Param(default=3), high=Param(default=2))
+    params.register_relation_rule(MultiValueRule(below), (name for name in ["low", "high"]))
+
+    validator = Validator(params)
+    assert validator.validate() is False
+    assert validator.recorder.get_report()[0].targets == ("low", "high")
+    assert Validator(params.copy()).validate() is False
+
+
+@pytest.mark.parametrize("targets", [["low", "high"], {"low": "low", "high": "high"}])
+def test_relation_targets_are_independent_of_the_argument(targets: Any) -> None:
+    """A later change of the argument does not change the targets, whose names are checked."""
+    params = ParameterSet(low=Param(default=1), high=Param(default=2))
+    params.register_relation_rule(MultiValueRule(below), targets)
+    targets.clear()
+    assert Validator(params).validate() is True

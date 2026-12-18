@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an `AttributeError`.
 - A sweep, and `ParameterTree.iter_leaf_nodes`, traverse a set that holds an empty nested set. The
   traversal returned to the root and stopped with a `RecursionError`.
+- **Breaking:** `ParameterSet.register_relation_rule` and `ParamGrid` keep their own copy of the
+  targets and of the sweep values, so a later change of the list or of the dictionary passed by the
+  caller has no effect on them. A generator of targets was consumed by the check of the names, and a
+  generator of sweep values by the first traversal.
+- `ParamComposer.set_precedence` keeps the names that a generator provides. The check consumed them,
+  and the composed set was empty.
 
 ### Changed
 
