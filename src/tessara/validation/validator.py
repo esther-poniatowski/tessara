@@ -5,12 +5,13 @@ higher-level component that aggregates the outcomes of multiple rules.
 """
 
 from dataclasses import dataclass
+from itertools import product
 from typing import Any, List, Dict, Optional
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 
 from tessara.validation.rules import Rule
 from tessara.core.errors.validation import GlobalValidationError, ValidationError, CheckError
-from tessara.core.parameters import ParameterSet
+from tessara.core.parameters import ParameterSet, ParamGrid
 from tessara.core.types import Targets
 from tessara.handling.tree import ParameterTree
 
@@ -168,15 +169,58 @@ class Checker:
             values in the same order.
             If the targets are specified in a dictionary, the method returns a dictionary of values
             with the same keys.
+            The value of a grid is the list of its sweep values.
         """
         tree = ParameterTree(params)
+        return self._arrange(tree.get_value(name) for name in self.targets)
+
+    def _arrange(self, values: Iterable[Any]) -> Values:
+        """Give the values of the targets the form of the arguments of the rule.
+
+        Arguments
+        ---------
+        values : Iterable[Any]
+            One value per target, in the order of the targets.
+
+        Returns
+        -------
+        Values
+            Values by argument name in `kwargs` mode, in a list in `args` mode.
+        """
         if isinstance(self.targets, dict):  # `kwargs` mode
-            return {alias: tree.get_value(name) for name, alias in self.targets.items()}
-        return [tree.get_value(name) for name in self.targets]  # `args` mode
+            return dict(zip(self.targets.values(), values))
+        return list(values)  # `args` mode
+
+    def _iter_bindings(self, params: ParameterSet) -> Iterator[Values]:
+        """Bind the targets once per combination of the sweep values of the targeted grids.
+
+        Arguments
+        ---------
+        params : ParameterSet
+            Set of parameters to validate.
+
+        Yields
+        ------
+        Values
+            Arguments of the rule. Without a grid among the targets, there is one binding.
+        """
+        tree = ParameterTree(params)
+        candidates: List[Iterable[Any]] = []
+        for name in self.targets:
+            node = tree.get_node(name)
+            if isinstance(node, ParamGrid):
+                candidates.append(node.iter_values())
+            else:
+                candidates.append([tree.get_value(name)])
+        for values in product(*candidates):
+            yield self._arrange(values)
 
     def check(self, params: ParameterSet) -> ValidationError | None:
         """
         Perform a single check of input values against a rule.
+
+        A grid stands for several parameters, so the rule has to hold for each of its sweep values,
+        or for each combination if the rule targets several grids.
 
         Arguments
         ---------
@@ -186,7 +230,7 @@ class Checker:
         Returns
         -------
         error : ValidationError | None
-            If the check fails, it provides an error summarizing the failure.
+            If the check fails, it provides an error summarizing the first failure.
             If the check passes, it returns None.
 
         See Also
@@ -194,13 +238,15 @@ class Checker:
         Rule.get_error
             Method to generate the output of a rule check.
         """
-        values = self.bind_targets(params)
-        error: ValidationError | None
-        if isinstance(values, dict):  # `kwargs` mode
-            error = self.rule.get_error(**values)
-        else:  # `args` mode
-            error = self.rule.get_error(*values)
-        return error
+        for values in self._iter_bindings(params):
+            error: Exception | None  # a rule that only follows the protocol returns any exception
+            if isinstance(values, dict):  # `kwargs` mode
+                error = self.rule.get_error(**values)
+            else:  # `args` mode
+                error = self.rule.get_error(*values)
+            if error is not None:
+                return ValidationError.from_exception(error)
+        return None
 
 
 class Validator:
@@ -245,20 +291,48 @@ class Validator:
         1. Check type and constraints of individual parameters (parameter-specific rules).
         2. Check relationships between parameters (global rules).
 
+        Both steps apply to each nested set at its place among the parameters. Their targets are the
+        dotted paths of the nested parameters.
+
         Returns
         -------
         List[Checker]
             Checks to perform on the parameters, before any filtering.
         """
-        checks: List[Checker] = []
+        return list(self._iter_checks(self.params))
+
+    def _iter_checks(self, params: ParameterSet, prefix: str = "") -> Iterator[Checker]:
+        """Generate the checks of a set and of its nested sets.
+
+        Arguments
+        ---------
+        params : ParameterSet
+            Set to traverse.
+        prefix : str, optional
+            Path of the set, closed by a dot. It is empty for the root.
+
+        Yields
+        ------
+        Checker
+            Check of one rule.
+        """
         # A parameter admits each object that follows the protocol of the rules, whereas `Checker`
         # names their base class.
-        for name, param in self.params.items():  # all Param instances in the set
+        for name, node in params.items():
+            path = f"{prefix}{name}"
+            if isinstance(node, ParameterSet):
+                yield from self._iter_checks(node, f"{path}.")
+                continue
+            param = node.param if isinstance(node, ParamGrid) else node
             for rule in param.rules:  # one check per rule for each parameter
-                checks.append(Checker(rule, targets=[name]))  # type: ignore[arg-type]
-        for relation, targets in self.params.relation_rules:  # all global rules in the set
-            checks.append(Checker(relation, targets))  # type: ignore[arg-type]
-        return checks
+                yield Checker(rule, targets=[path])  # type: ignore[arg-type]
+        for relation, targets in params.relation_rules:  # all global rules in the set
+            paths: Targets
+            if isinstance(targets, Mapping):
+                paths = {f"{prefix}{name}": alias for name, alias in targets.items()}
+            else:
+                paths = [f"{prefix}{name}" for name in targets]
+            yield Checker(relation, paths)  # type: ignore[arg-type]
 
     # `filter` is a public name of the validator.
     @staticmethod
