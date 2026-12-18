@@ -3,6 +3,7 @@
 Individual rules can validate values in isolation. The ``Validator`` class is a
 higher-level component that aggregates the outcomes of multiple rules.
 """
+
 from dataclasses import dataclass
 from typing import Any, List, Dict, Optional
 from collections.abc import Iterable, Mapping
@@ -18,6 +19,7 @@ Values = List[Any] | Dict[str, Any]
 
 
 # --- Event Tacking --------------------------------------------------------------------------------
+
 
 @dataclass
 class ReportEntry:
@@ -50,13 +52,16 @@ class ValidationRecorder:
     Rule.get_error
         Method to generate the output of a rule check.
     """
+
     SUCCESS_FLAG = "PASSED"
 
     def __init__(self):
         self.report: List[ReportEntry] = []
         self.errors: List[ValidationError] = []
 
-    def record(self, rule: Rule, targets: Targets, error: Optional[ValidationError | CheckError] = None) -> None:
+    def record(
+        self, rule: Rule, targets: Targets, error: Optional[ValidationError | CheckError] = None
+    ) -> None:
         """
         Register a validation check in the report.
 
@@ -72,10 +77,10 @@ class ValidationRecorder:
         """
         success = error is None
         if not success:
-            self.errors.append(error) # collect error
-            message = error.message # get message from error
+            self.errors.append(error)  # collect error
+            message = error.message  # get message from error
         else:
-            message = self.SUCCESS_FLAG # default message if no error
+            message = self.SUCCESS_FLAG  # default message if no error
         self.report.append(ReportEntry(rule.__class__.__name__, targets, success, message))
 
     def get_report(self) -> List[ReportEntry]:
@@ -111,6 +116,7 @@ class ValidationRecorder:
 
 # --- Validation Process ---------------------------------------------------------------------------
 
+
 class Checker:
     """
     Specifies and performs a single validation check on a ParameterSet.
@@ -125,6 +131,7 @@ class Checker:
     targets : Targets
         Parameter names involved in the check.
     """
+
     ARGS_MODE = "args"
     KWARGS_MODE = "kwargs"
 
@@ -137,7 +144,9 @@ class Checker:
             self.argument_mode = self.ARGS_MODE
             self.targets = tuple(targets)
         else:
-            raise TypeError(f"Expected targets to be Iterable or Mapping, got {type(targets).__name__}.")
+            raise TypeError(
+                f"Expected targets to be Iterable or Mapping, got {type(targets).__name__}."
+            )
 
     def bind_targets(self, params: ParameterSet) -> Values:
         """
@@ -157,11 +166,13 @@ class Checker:
             If the targets are specified in a dictionary, the method returns a dictionary of values
             with the same keys.
         """
-        if self.argument_mode == self.ARGS_MODE: # `args` mode
+        if self.argument_mode == self.ARGS_MODE:  # `args` mode
             tree = ParameterTree(params)
             return [tree.get_value(name) for name in self.targets]
         tree = ParameterTree(params)
-        return {alias: tree.get_value(name) for name, alias in self.targets.items()} # `kwargs` mode
+        return {
+            alias: tree.get_value(name) for name, alias in self.targets.items()
+        }  # `kwargs` mode
 
     def check(self, params: ParameterSet) -> ValidationError | None:
         """
@@ -184,9 +195,10 @@ class Checker:
             Method to generate the output of a rule check.
         """
         values = self.bind_targets(params)
-        if self.argument_mode == self.ARGS_MODE: # `args` mode
+        if self.argument_mode == self.ARGS_MODE:  # `args` mode
             return self.rule.get_error(*values)
         return self.rule.get_error(**values)  # `kwargs` mode
+
 
 class Validator:
     """
@@ -214,6 +226,7 @@ class Validator:
     Checker
         Specification and executor for a single validation check.
     """
+
     def __init__(self, params: ParameterSet, strict: bool = False) -> None:
         self.params = params
         self.strict = strict
@@ -243,10 +256,11 @@ class Validator:
         return checks
 
     @staticmethod
-    def filter(checks: List[Checker],
-               include_only: Optional[Iterable[Rule]] = None,
-               exclude: Optional[Iterable[Rule]] = None
-               ) -> List[Checker]:
+    def filter(
+        checks: List[Checker],
+        include_only: Optional[Iterable[Rule]] = None,
+        exclude: Optional[Iterable[Rule]] = None,
+    ) -> List[Checker]:
         """
         Filter the checks to perform on the parameters based on the rule type.
 
@@ -271,10 +285,11 @@ class Validator:
             return [chk for chk in checks if chk.rule not in exclude]
         return checks
 
-    def validate(self,
-                 include_only: Optional[Iterable[Rule]] = None,
-                 exclude: Optional[Iterable[Rule]] = None
-                 ) -> bool:
+    def validate(
+        self,
+        include_only: Optional[Iterable[Rule]] = None,
+        exclude: Optional[Iterable[Rule]] = None,
+    ) -> bool:
         """
         Execute the full validation process over a set of parameters and rules.
 

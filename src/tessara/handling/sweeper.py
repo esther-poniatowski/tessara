@@ -1,4 +1,5 @@
 """Parameter sweep generation over grids."""
+
 from itertools import product
 from typing import Any, List, Iterator, Generator
 

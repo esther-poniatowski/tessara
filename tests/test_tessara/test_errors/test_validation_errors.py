@@ -10,6 +10,7 @@ See Also
 --------
 tessara.errors.validation
 """
+
 from typing import Any
 
 import pytest
@@ -21,8 +22,8 @@ from tessara.core.errors.handling import (
     UnknownParameterError,
 )
 
-
 # --- Tests for the base ValidationError class -----------------------------------------------------
+
 
 @pytest.fixture
 def error_message():
@@ -36,6 +37,7 @@ def error_message():
     """
     return "Test error message"
 
+
 def test_validation_error(error_message):
     """
     Test the base `ValidationError` class with a custom error message.
@@ -43,6 +45,7 @@ def test_validation_error(error_message):
     error = ValidationError(error_message)
     assert str(error) == error_message
     assert error.message == error_message
+
 
 def test_default_message():
     """
@@ -52,43 +55,49 @@ def test_default_message():
     error = ValidationError()
     assert str(error) == error.format_message()
 
+
 # --- Tests for single-value ValidationError subclasses --------------------------------------------
+
 
 def test_type_validation_error_single_type():
     """
     Test the `TypeValidationError` class with a single type constraint. It should accept a single
     value and a single type.
     """
-    error = TypeValidationError(1, str) # value 1 not a string
+    error = TypeValidationError(1, str)  # value 1 not a string
     with pytest.raises(TypeValidationError):
         raise error
+
 
 def test_type_validation_error_multiple_types():
     """
     Test the `TypeValidationError` class with multiple type constraints. It should accept a single
     value and a tuple of types.
     """
-    error = TypeValidationError(1, (str, float)) # value 1 not a string or float
+    error = TypeValidationError(1, (str, float))  # value 1 not a string or float
     with pytest.raises(TypeValidationError):
         raise error
+
 
 def test_range_validation_error():
     """
     Test the `RangeValidationError` class with a range constraint. It should accept a single value
     and the range constraints.
     """
-    error = RangeValidationError(-1, ge=0, lt=10) # value -1 not in [0, 10)
+    error = RangeValidationError(-1, ge=0, lt=10)  # value -1 not in [0, 10)
     with pytest.raises(RangeValidationError):
         raise error
+
 
 def test_pattern_validation_error():
     """
     Test the `PatternValidationError` class with a regex pattern constraint. It should accept a
     single value and the regex pattern.
     """
-    error = PatternValidationError("abc", r"\d+") # value 'abc' not a digit
+    error = PatternValidationError("abc", r"\d+")  # value 'abc' not a digit
     with pytest.raises(PatternValidationError):
         raise error
+
 
 def test_option_validation_error():
     """
@@ -99,30 +108,43 @@ def test_option_validation_error():
     with pytest.raises(OptionValidationError):
         raise error
 
+
 def test_custom_validation_error():
     """
     Test the `CustomValidationError` class with a custom validation function. It should accept a
     single value and the custom validation function.
     """
+
     def is_even(value):
         return value % 2 == 0
+
     error = CustomValidationError(3, is_even)
     with pytest.raises(CustomValidationError):
         raise error
 
+
 # --- Tests for multi-value ValidationError subclasses ---------------------------------------------
+
 
 def test_relation_validation_error_positional_args():
     def is_greater_than(x, y):
         return x > y
+
     error = RelationValidationError(is_greater_than, args=[1, 2])
-    assert str(error) == "Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`."
+    assert (
+        str(error) == "Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`."
+    )
+
 
 def test_relation_validation_error_keyword_args():
     def is_greater_than(x, y):
         return x > y
-    error = RelationValidationError(is_greater_than, kwargs={'x': 1, 'y': 2})
-    assert str(error) == "Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`."
+
+    error = RelationValidationError(is_greater_than, kwargs={"x": 1, "y": 2})
+    assert (
+        str(error) == "Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`."
+    )
+
 
 def test_check_error():
     try:
@@ -131,18 +153,22 @@ def test_check_error():
         error = CheckError(e)
     assert str(error) == "Execution failed for validation check: Original exception"
 
+
 def test_global_validation_error():
     errors = [ValidationError("Error 1"), ValidationError("Error 2")]
     error = GlobalValidationError(errors)
     assert str(error) == "Error 1\nError 2"
 
+
 def test_missing_value_error():
     error = MissingValueError()
     assert isinstance(error, ValidationError)
 
+
 def test_override_parameter_error():
     error = OverrideParameterError("Parameter overridden")
     assert str(error) == "Parameter overridden"
+
 
 def test_unknown_parameter_error():
     error = UnknownParameterError("Unknown parameter")

@@ -6,6 +6,7 @@ Parameters support validation rules via the ``rules`` attribute. Nested
 ``param.set(value, strict=True)``. Use ``param.is_set`` to distinguish between
 "not set" and "explicitly set to None".
 """
+
 from collections import UserDict
 from collections.abc import Generator, Iterable
 from copy import deepcopy
@@ -27,6 +28,7 @@ from tessara.core.types import (
 
 class _Unset:
     """Sentinel class to distinguish 'not set' from 'explicitly set to None'."""
+
     _instance = None
 
     def __new__(cls):
@@ -65,6 +67,7 @@ class SweepMaterializationPolicy:
 
 # --- Path Resolution Utility ---------------------------------------------------------------------
 
+
 def resolve_path(
     params: "ParameterSet",
     path: str,
@@ -101,6 +104,7 @@ def resolve_path(
 
 
 # --- Param Class ----------------------------------------------------------------------------------
+
 
 class Param:
     """
@@ -155,6 +159,7 @@ class Param:
     >>> param.get()
     6
     """
+
     def __init__(
         self,
         default: Optional[Any] = None,
@@ -312,6 +317,7 @@ class Param:
         else:
             # Lazy import to avoid circular dependency; only needed for default serialization
             from tessara.validation.rules import DEFAULT_RULE_REGISTRY
+
             serialized_rules = [DEFAULT_RULE_REGISTRY.serialize(rule) for rule in self.rules]
         return {
             "value": None if self._value is _UNSET else self._value,
@@ -349,6 +355,7 @@ class Param:
         """
         if registry is None:
             from tessara.validation.rules import DEFAULT_RULE_REGISTRY
+
             registry = DEFAULT_RULE_REGISTRY
         rules_data = data.get("rules", [])
         rules = [registry.deserialize(rule_data) for rule_data in rules_data]
@@ -359,6 +366,7 @@ class Param:
 
 
 # --- ParameterSet Class ---------------------------------------------------------------------------
+
 
 class ParameterSet(UserDict[str, Param]):
     """
@@ -780,9 +788,7 @@ class ParameterSet(UserDict[str, Param]):
         return result
 
     @classmethod
-    def from_dict(
-        cls, data: Dict[str, Any], values_only: bool = False
-    ) -> "ParameterSet":
+    def from_dict(cls, data: Dict[str, Any], values_only: bool = False) -> "ParameterSet":
         """
         Create a ParameterSet from a dictionary.
 
@@ -835,6 +841,7 @@ class ParameterSet(UserDict[str, Param]):
 
 
 # --- ParamGrid Class ------------------------------------------------------------------------------
+
 
 class ParamGrid:
     """

@@ -1,4 +1,5 @@
 """Parameter set composition and merging."""
+
 from typing import List
 
 from tessara.core.parameters import ParameterSet
@@ -24,6 +25,7 @@ class ParamComposer:
     ValueError
         If the names of the parameter sets are not unique.
     """
+
     def __init__(self, *args: ParameterSet, **kwargs: ParameterSet) -> None:
         if not all(isinstance(p, ParameterSet) for p in args) or not all(
             isinstance(p, ParameterSet) for p in kwargs.values()

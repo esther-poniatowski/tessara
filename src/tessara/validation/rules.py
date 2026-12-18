@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 # --- Base Rule Class ------------------------------------------------------------------------------
 
-E = TypeVar('E', bound=ValidationError)
+E = TypeVar("E", bound=ValidationError)
 """Type variable for the error type associated with a rule."""
 
 
@@ -87,12 +87,12 @@ class Rule(ABC, Generic[E]):
         E | None
             A validation error when the check fails, ``None`` otherwise.
         """
-        if self.check(*args, **kwargs): # call subclass method
+        if self.check(*args, **kwargs):  # call subclass method
             return None
-        return self.create_error(*args, **kwargs) # call subclass method
+        return self.create_error(*args, **kwargs)  # call subclass method
 
     @abstractmethod
-    def create_error(self, *args, **kwargs) -> E :
+    def create_error(self, *args, **kwargs) -> E:
         """Create a specific error associated with a rule's failure.
 
         Parameters
@@ -307,10 +307,7 @@ class RuleRegistry:
             types = expected_type
         else:
             types = (expected_type,)
-        return [
-            {"module": t.__module__, "qualname": t.__qualname__}
-            for t in types
-        ]
+        return [{"module": t.__module__, "qualname": t.__qualname__} for t in types]
 
     @staticmethod
     def _spec_to_type(specs: list[dict]) -> type | tuple[type]:
@@ -328,6 +325,7 @@ class RuleRegistry:
 
 # --- Single Value Rules ---------------------------------------------------------------------------
 
+
 class SingleValueRule(Rule[E]):
     """
     Parameter-specific rule, checking the validity of a single value.
@@ -340,6 +338,7 @@ class SingleValueRule(Rule[E]):
     Its nature is checked in the Validator class to trigger the appropriate logic for passing a
     *single* value.
     """
+
     @abstractmethod
     def check(self, value) -> bool:
         """Check the validity of a single value.
@@ -411,6 +410,7 @@ class TypeRule(SingleValueRule[TypeValidationError]):
     >>> rule.check(1)
     False
     """
+
     def __init__(self, expected_type: type | tuple[type]):
         if not isinstance(expected_type, (type, tuple)):
             raise TypeError(f"Expected a type or a tuple of types, got {type(expected_type)}")
@@ -505,12 +505,14 @@ class RangeRule(SingleValueRule[RangeValidationError]):
     >>> rule.check(-1)
     False
     """
-    def __init__(self,
-                 ge: Optional[float]=None,
-                 gt: Optional[float]=None,
-                 le: Optional[float]=None,
-                 lt: Optional[float]=None
-                ):
+
+    def __init__(
+        self,
+        ge: Optional[float] = None,
+        gt: Optional[float] = None,
+        le: Optional[float] = None,
+        lt: Optional[float] = None,
+    ):
         self.ge = ge
         self.gt = gt
         self.le = le
@@ -533,10 +535,14 @@ class RangeRule(SingleValueRule[RangeValidationError]):
             (self.gt, lambda v, c: v > c),
             (self.ge, lambda v, c: v >= c),
             (self.lt, lambda v, c: v < c),
-            (self.le, lambda v, c: v <= c)
+            (self.le, lambda v, c: v <= c),
         ]
         try:
-            return all(func(value, constraint) for constraint, func in constraints if constraint is not None)
+            return all(
+                func(value, constraint)
+                for constraint, func in constraints
+                if constraint is not None
+            )
         except TypeError:
             # Comparison not supported between value type and constraint type
             return False
@@ -618,6 +624,7 @@ class PatternRule(SingleValueRule[PatternValidationError]):
     >>> rule.check("abc")
     False
     """
+
     def __init__(self, pattern: str):
         try:
             self.pattern = re.compile(pattern)
@@ -703,8 +710,9 @@ class OptionRule(SingleValueRule[OptionValidationError]):
     >>> rule.check(4)
     False
     """
+
     def __init__(self, options: Iterable):
-        self.options = set(options) # convert to set for faster lookup
+        self.options = set(options)  # convert to set for faster lookup
 
     def check(self, value) -> bool:
         """Return ``True`` if *value* belongs to the allowed options.
@@ -787,6 +795,7 @@ class CustomRule(SingleValueRule[CustomValidationError]):
     >>> rule.check(5)
     False
     """
+
     def __init__(self, func: Callable[[Any], bool]):
         self.func = func
 
@@ -865,6 +874,7 @@ class CustomRule(SingleValueRule[CustomValidationError]):
 
 # --- Composite Rules ------------------------------------------------------------------------------
 
+
 class AndRule(SingleValueRule[CompositeValidationError]):
     """
     Composite rule that requires ALL sub-rules to pass (logical AND).
@@ -898,6 +908,7 @@ class AndRule(SingleValueRule[CompositeValidationError]):
     >>> rule.check(-5)  # int AND (negative OR > 100)
     True
     """
+
     def __init__(self, *rules: SingleValueRule):
         if not rules:
             raise ValueError("AndRule requires at least one sub-rule.")
@@ -1015,6 +1026,7 @@ class OrRule(SingleValueRule[CompositeValidationError]):
     >>> rule.check(200) # Large: passes
     True
     """
+
     def __init__(self, *rules: SingleValueRule):
         if not rules:
             raise ValueError("OrRule requires at least one sub-rule.")
@@ -1095,6 +1107,7 @@ class OrRule(SingleValueRule[CompositeValidationError]):
 
 # --- Multi Value Rules ----------------------------------------------------------------------------
 
+
 class MultiValueRule(Rule[RelationValidationError]):
     """
     Rule checking a relationship or dependency between multiple parameters.
@@ -1132,6 +1145,7 @@ class MultiValueRule(Rule[RelationValidationError]):
     >>> rule.check(x=1, y=2)
     False
     """
+
     def __init__(self, func: Callable[..., bool]):
         self.func = func
 

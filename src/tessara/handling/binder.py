@@ -1,4 +1,5 @@
 """Parameter binding to function signatures."""
+
 import inspect
 from typing import Any, Callable
 
@@ -14,6 +15,7 @@ class ParamBinder:
     params : ParameterSet
         Parameters to bind to a function signature.
     """
+
     def __init__(self, params: ParameterSet) -> None:
         self.params = params
 
@@ -55,11 +57,7 @@ class ParamBinder:
         """
         sig = inspect.signature(func)
         # Extract values (not Param objects) for parameters matching the function signature
-        filtered_params = {
-            k: self.params.get(k)
-            for k in self.params.data
-            if k in sig.parameters
-        }
+        filtered_params = {k: self.params.get(k) for k in self.params.data if k in sig.parameters}
         bound_args = sig.bind_partial(**filtered_params)
         return bound_args
 

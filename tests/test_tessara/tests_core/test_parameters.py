@@ -8,6 +8,7 @@ See Also
 --------
 tessara.core.parameters
 """
+
 from typing import Any
 
 import pytest
@@ -22,7 +23,6 @@ from tessara.validation.rules import (
     AndRule,
     OrRule,
 )
-
 
 # --- Tests for the Param class --------------------------------------------------------------------
 
@@ -60,7 +60,7 @@ class TestParam:
             rules=[
                 TypeRule(int),
                 RangeRule(gt=0, le=10),
-            ]
+            ],
         )
         assert len(param.rules) == 2
         assert param.get() == 5
@@ -204,10 +204,7 @@ class TestParameterSet:
 
     def test_parameter_set_initialization(self):
         """Test initializing ParameterSet with parameters."""
-        params = ParameterSet(
-            param1=Param(default=42),
-            param2=Param(default="foo")
-        )
+        params = ParameterSet(param1=Param(default=42), param2=Param(default="foo"))
         assert params["param1"].get() == 42
         assert params["param2"].get() == "foo"
 
@@ -279,10 +276,7 @@ class TestParameterSetDotNotation:
         """Test nested attribute access via dot notation."""
         params = ParameterSet(
             model=ParameterSet(
-                lr=Param(default=0.01),
-                layers=ParameterSet(
-                    hidden=Param(default=128)
-                )
+                lr=Param(default=0.01), layers=ParameterSet(hidden=Param(default=128))
             )
         )
         assert params.model.lr.get() == 0.01
@@ -290,9 +284,7 @@ class TestParameterSetDotNotation:
 
     def test_getattr_returns_parameterset(self):
         """Test that accessing nested ParameterSet returns the set."""
-        params = ParameterSet(
-            model=ParameterSet(lr=Param(default=0.01))
-        )
+        params = ParameterSet(model=ParameterSet(lr=Param(default=0.01)))
         assert isinstance(params.data["model"], ParameterSet)
 
     def test_setattr_simple(self):
@@ -303,9 +295,7 @@ class TestParameterSetDotNotation:
 
     def test_setattr_nested(self):
         """Test setting nested value via dot notation."""
-        params = ParameterSet(
-            model=ParameterSet(lr=Param(default=0.01))
-        )
+        params = ParameterSet(model=ParameterSet(lr=Param(default=0.01)))
         params.model.lr = 0.001
         assert params.model.lr.get() == 0.001
 
@@ -327,10 +317,7 @@ class TestParameterSetSerialization:
 
     def test_to_dict_values_only(self):
         """Test serializing to values only."""
-        params = ParameterSet(
-            lr=Param(default=0.01),
-            epochs=Param(default=100)
-        )
+        params = ParameterSet(lr=Param(default=0.01), epochs=Param(default=100))
         result = params.to_dict(values_only=True)
         assert result == {"lr": 0.01, "epochs": 100}
 
@@ -343,9 +330,7 @@ class TestParameterSetSerialization:
 
     def test_to_dict_nested(self):
         """Test serializing nested ParameterSets."""
-        params = ParameterSet(
-            model=ParameterSet(lr=Param(default=0.01))
-        )
+        params = ParameterSet(model=ParameterSet(lr=Param(default=0.01)))
         result = params.to_dict(values_only=True)
         assert result == {"model": {"lr": 0.01}}
 
@@ -366,8 +351,7 @@ class TestParameterSetSerialization:
     def test_roundtrip_serialization(self):
         """Test that to_dict and from_dict are reversible."""
         original = ParameterSet(
-            lr=Param(default=0.01),
-            model=ParameterSet(hidden=Param(default=128))
+            lr=Param(default=0.01), model=ParameterSet(hidden=Param(default=128))
         )
         serialized = original.to_dict(values_only=True)
         restored = ParameterSet.from_dict(serialized, values_only=True)
@@ -381,10 +365,7 @@ class TestParameterSetRelationRules:
         """Test registering a relation rule."""
         from tessara.validation.rules import MultiValueRule
 
-        params = ParameterSet(
-            param1=Param(default=1),
-            param2=Param(default=2)
-        )
+        params = ParameterSet(param1=Param(default=1), param2=Param(default=2))
 
         def is_greater(x, y):
             return x > y
@@ -414,58 +395,37 @@ class TestCompositeRules:
 
     def test_and_rule_all_pass(self):
         """Test AndRule passes when all sub-rules pass."""
-        rule = AndRule(
-            TypeRule(int),
-            RangeRule(gt=0, lt=100)
-        )
+        rule = AndRule(TypeRule(int), RangeRule(gt=0, lt=100))
         assert rule.check(50) is True
 
     def test_and_rule_one_fails(self):
         """Test AndRule fails when any sub-rule fails."""
-        rule = AndRule(
-            TypeRule(int),
-            RangeRule(gt=0, lt=100)
-        )
+        rule = AndRule(TypeRule(int), RangeRule(gt=0, lt=100))
         assert rule.check(-5) is False  # Fails range
         assert rule.check("50") is False  # Fails type
 
     def test_and_rule_error_collection(self):
         """Test AndRule collects all failing errors."""
-        rule = AndRule(
-            TypeRule(int),
-            RangeRule(gt=0)
-        )
+        rule = AndRule(TypeRule(int), RangeRule(gt=0))
         error = rule.get_error("text")
         assert error is not None
         assert len(error.errors) == 2  # Both type and range fail
 
     def test_or_rule_one_passes(self):
         """Test OrRule passes when at least one sub-rule passes."""
-        rule = OrRule(
-            TypeRule(str),
-            TypeRule(int)
-        )
+        rule = OrRule(TypeRule(str), TypeRule(int))
         assert rule.check("hello") is True
         assert rule.check(42) is True
 
     def test_or_rule_all_fail(self):
         """Test OrRule fails when all sub-rules fail."""
-        rule = OrRule(
-            TypeRule(str),
-            TypeRule(int)
-        )
+        rule = OrRule(TypeRule(str), TypeRule(int))
         assert rule.check(3.14) is False
 
     def test_nested_composite_rules(self):
         """Test nesting composite rules."""
         # Value must be int AND (negative OR > 100)
-        rule = AndRule(
-            TypeRule(int),
-            OrRule(
-                RangeRule(lt=0),
-                RangeRule(gt=100)
-            )
-        )
+        rule = AndRule(TypeRule(int), OrRule(RangeRule(lt=0), RangeRule(gt=100)))
         assert rule.check(-5) is True
         assert rule.check(200) is True
         assert rule.check(50) is False  # int but not negative and not > 100

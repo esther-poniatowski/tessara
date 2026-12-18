@@ -1,10 +1,11 @@
 """Custom exceptions raised during the validation of parameters."""
+
 from collections.abc import Mapping, Iterable, Set
 import inspect
 from typing import Optional, Any, Callable
 
-
 # --- Base Validation Error ------------------------------------------------------------------------
+
 
 class ValidationError(Exception):
     """
@@ -20,9 +21,10 @@ class ValidationError(Exception):
     Exception
         Base class for all exceptions in Python.
     """
+
     def __init__(self, message: Optional[str] = None):
-        self.message = message or self.format_message() # subclass method or default implementation
-        super().__init__(self.message) # base Exception constructor
+        self.message = message or self.format_message()  # subclass method or default implementation
+        super().__init__(self.message)  # base Exception constructor
 
     def format_message(self) -> str:
         """Format an error message to provide more context if the rule fails.
@@ -41,6 +43,7 @@ class ValidationError(Exception):
 
 
 # --- Single Value Validation Errors ---------------------------------------------------------------
+
 
 class TypeValidationError(ValidationError):
     """
@@ -69,10 +72,11 @@ class TypeValidationError(ValidationError):
     ...
     TypeValidationError: Type 'int' for value 1, required 'str' or 'float'.
     """
+
     def __init__(self, value: Any, expected_type: type | tuple[type]):
         self.value = value
         self.expected_type = expected_type
-        super().__init__() # call ValidationError constructor
+        super().__init__()  # call ValidationError constructor
 
     def format_message(self) -> str:
         """Format a message describing the type mismatch.
@@ -82,7 +86,14 @@ class TypeValidationError(ValidationError):
         str
             Human-readable error message.
         """
-        expected = "' or '".join(t.__name__ for t in (self.expected_type if isinstance(self.expected_type, tuple) else (self.expected_type,)))
+        expected = "' or '".join(
+            t.__name__
+            for t in (
+                self.expected_type
+                if isinstance(self.expected_type, tuple)
+                else (self.expected_type,)
+            )
+        )
         return f"Type '{type(self.value).__name__}' for value {self.value}, required '{expected}'."
 
 
@@ -110,13 +121,21 @@ class RangeValidationError(ValidationError):
     ...
     RangeValidationError: Value 5 out of bounds: required >= 10.
     """
-    def __init__(self, value: Any, ge: Optional[float]=None, gt: Optional[float]=None, le: Optional[float]=None, lt: Optional[float]=None):
+
+    def __init__(
+        self,
+        value: Any,
+        ge: Optional[float] = None,
+        gt: Optional[float] = None,
+        le: Optional[float] = None,
+        lt: Optional[float] = None,
+    ):
         self.value = value
         self.ge = ge
         self.gt = gt
         self.le = le
         self.lt = lt
-        super().__init__() # call ValidationError constructor
+        super().__init__()  # call ValidationError constructor
 
     def format_message(self) -> str:
         """Format a message listing the violated boundary constraints.
@@ -130,7 +149,7 @@ class RangeValidationError(ValidationError):
             f"> {self.gt}" if self.gt is not None else None,
             f">= {self.ge}" if self.ge is not None else None,
             f"< {self.lt}" if self.lt is not None else None,
-            f"<= {self.le}" if self.le is not None else None
+            f"<= {self.le}" if self.le is not None else None,
         ]
         constraints = [c for c in constraints if c]
         return f"Value {self.value} out of bounds: required {' and '.join(constraints)}."
@@ -154,10 +173,11 @@ class PatternValidationError(ValidationError):
     ...
     PatternValidationError: Value 'abc' does not match regex pattern '\\d+'.
     """
+
     def __init__(self, value: Any, pattern: str):
         self.value = value
         self.pattern = pattern
-        super().__init__() # call ValidationError constructor
+        super().__init__()  # call ValidationError constructor
 
     def format_message(self) -> str:
         """Format a message showing the value and expected pattern.
@@ -188,10 +208,11 @@ class OptionValidationError(ValidationError):
     ...
     OptionValidationError: Value 'A' not among allowed options: ['B', 'C'].
     """
+
     def __init__(self, value: Any, options: Set[Any]):
         self.value = value
         self.options = set(options)
-        super().__init__() # call ValidationError constructor
+        super().__init__()  # call ValidationError constructor
 
     def format_message(self) -> str:
         """Format a message listing the allowed options.
@@ -224,10 +245,11 @@ class CustomValidationError(ValidationError):
     ...
     CustomValidationError: Value 3 does not satisfy the custom validation function 'is_even'.
     """
+
     def __init__(self, value: Any, func: Callable[[Any], bool]):
         self.value = value
         self.func = func
-        super().__init__() # call ValidationError constructor
+        super().__init__()  # call ValidationError constructor
 
     def format_message(self) -> str:
         """Format a message naming the custom function that failed.
@@ -242,6 +264,7 @@ class CustomValidationError(ValidationError):
 
 
 # --- Multiple Value Validation Errors -------------------------------------------------------------
+
 
 class RelationValidationError(ValidationError):
     """
@@ -290,13 +313,17 @@ class RelationValidationError(ValidationError):
     ...
     RelationValidationError: Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`.
     """
-    def __init__(self, func: Callable[..., bool],
-                 args: Optional[Iterable[Any]] = None,
-                 kwargs: Optional[Mapping[str, Any]] = None):
+
+    def __init__(
+        self,
+        func: Callable[..., bool],
+        args: Optional[Iterable[Any]] = None,
+        kwargs: Optional[Mapping[str, Any]] = None,
+    ):
         self.func = func
         self.args = tuple(args) if args else ()
         self.kwargs = dict(kwargs) if kwargs else {}
-        super().__init__() # call ValidationError constructor
+        super().__init__()  # call ValidationError constructor
 
     def format_message(self) -> str:
         """Format a message binding the arguments to the function signature.
@@ -310,7 +337,9 @@ class RelationValidationError(ValidationError):
         try:  # bind values to function signature
             bound_args = bind_function_arguments(self.func, *self.args, **self.kwargs)
             formatted_args = ", ".join(f"{k}={v!r}" for k, v in bound_args.arguments.items())
-            return f"Values do not satisfy the relation when calling `{func_name}({formatted_args})`."
+            return (
+                f"Values do not satisfy the relation when calling `{func_name}({formatted_args})`."
+            )
         except (TypeError, ValueError, AttributeError):  # fallback if binding fails
             return f"Values {self.args or self.kwargs} do not satisfy the relational validation function '{func_name}'."
 
@@ -342,6 +371,7 @@ def bind_function_arguments(func: Callable[..., bool], *args, **kwargs) -> inspe
 
 # --- Aggregate Validation Errors ------------------------------------------------------------------
 
+
 class CheckError(ValidationError):
     """
     Exception raised when a validation check fails to execute, i.e. no outcome can be determined.
@@ -351,6 +381,7 @@ class CheckError(ValidationError):
     exception : Exception
         Original exception raised during the check execution.
     """
+
     def __init__(self, exception: Exception):
         self.exception = exception
         super().__init__()
@@ -381,6 +412,7 @@ class CompositeValidationError(ValidationError):
     rule_ids : list[str], optional
         Names of the rules that failed.
     """
+
     def __init__(
         self,
         errors: list,
@@ -404,7 +436,9 @@ class CompositeValidationError(ValidationError):
         """
         value_repr = repr(self.value) if self.value is not None else "value"
         if not self.errors:
-            return f"Composite {self.operator} rule failed for {value_repr} with no specific errors."
+            return (
+                f"Composite {self.operator} rule failed for {value_repr} with no specific errors."
+            )
         messages = [str(e) for e in self.errors]
         failed_rules = ", ".join(self.rule_ids) if self.rule_ids else "unknown rules"
         return (
@@ -441,6 +475,7 @@ class GlobalValidationError(ValidationError):
     -----
     The global message is a concatenation of all individual error messages.
     """
+
     def __init__(self, errors: Iterable[ValidationError]):
         self.errors = list(errors)
         super().__init__()

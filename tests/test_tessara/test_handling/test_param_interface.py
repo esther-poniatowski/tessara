@@ -8,6 +8,7 @@ See Also
 --------
 tessara.handling.param_interface
 """
+
 import pytest
 from pathlib import Path
 import tempfile
@@ -20,7 +21,6 @@ from tessara.handling.param_interface import (
     ParamSweeper,
 )
 from tessara.validation.rules import TypeRule
-
 
 # --- Tests for ParamAssigner ----------------------------------------------------------------------
 
@@ -46,9 +46,7 @@ class TestParamAssigner:
 
     def test_set_nested_dot_notation(self):
         """Test setting nested parameter with dot notation."""
-        params = ParameterSet(
-            model=ParameterSet(lr=Param(default=0.01))
-        )
+        params = ParameterSet(model=ParameterSet(lr=Param(default=0.01)))
         assigner = ParamAssigner(params)
         assigner.set("model.lr", 0.001)
         assert params.model.lr.get() == 0.001
@@ -62,10 +60,7 @@ class TestParamAssigner:
 
     def test_apply_config(self):
         """Test applying configuration dictionary."""
-        params = ParameterSet(
-            lr=Param(default=0.01),
-            epochs=Param(default=100)
-        )
+        params = ParameterSet(lr=Param(default=0.01), epochs=Param(default=100))
         assigner = ParamAssigner(params)
         assigner.apply_config({"lr": 0.001, "epochs": 50})
         assert params.lr.get() == 0.001
@@ -73,10 +68,7 @@ class TestParamAssigner:
 
     def test_apply_config_partial(self):
         """Test that apply_config only affects matching keys."""
-        params = ParameterSet(
-            lr=Param(default=0.01),
-            epochs=Param(default=100)
-        )
+        params = ParameterSet(lr=Param(default=0.01), epochs=Param(default=100))
         assigner = ParamAssigner(params)
         assigner.apply_config({"lr": 0.001})
         assert params.lr.get() == 0.001
@@ -84,12 +76,7 @@ class TestParamAssigner:
 
     def test_apply_config_nested(self):
         """Test recursive application to nested ParameterSets."""
-        params = ParameterSet(
-            model=ParameterSet(
-                lr=Param(default=0.01),
-                hidden=Param(default=128)
-            )
-        )
+        params = ParameterSet(model=ParameterSet(lr=Param(default=0.01), hidden=Param(default=128)))
         assigner = ParamAssigner(params)
         assigner.apply_config({"model": {"lr": 0.001, "hidden": 256}})
         assert params.model.lr.get() == 0.001
@@ -117,10 +104,7 @@ class TestParamAssignerYaml:
 
     def test_from_yaml_basic(self):
         """Test loading from basic YAML file."""
-        params = ParameterSet(
-            lr=Param(default=0.01),
-            epochs=Param(default=100)
-        )
+        params = ParameterSet(lr=Param(default=0.01), epochs=Param(default=100))
         assigner = ParamAssigner(params)
 
         with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
@@ -136,11 +120,7 @@ class TestParamAssignerYaml:
 
     def test_from_yaml_nested(self):
         """Test loading nested YAML structure."""
-        params = ParameterSet(
-            model=ParameterSet(
-                lr=Param(default=0.01)
-            )
-        )
+        params = ParameterSet(model=ParameterSet(lr=Param(default=0.01)))
         assigner = ParamAssigner(params)
 
         with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
@@ -169,11 +149,7 @@ class TestParamBinder:
 
     def test_query_matching_params(self):
         """Test querying parameters that match function signature."""
-        params = ParameterSet(
-            a=Param(default=1),
-            b=Param(default=2),
-            c=Param(default=3)
-        )
+        params = ParameterSet(a=Param(default=1), b=Param(default=2), c=Param(default=3))
         binder = ParamBinder(params)
 
         def func(a, b):
@@ -297,8 +273,7 @@ class TestParamSweeper:
     def test_sweep_single_param(self):
         """Test sweeping over a single parameter."""
         params = ParameterSet(
-            lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]),
-            epochs=Param(default=100)
+            lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]), epochs=Param(default=100)
         )
         sweeper = ParamSweeper(params)
         combinations = list(sweeper)
@@ -311,7 +286,7 @@ class TestParamSweeper:
         """Test sweeping over multiple parameters (cartesian product)."""
         params = ParameterSet(
             lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]),
-            batch=ParamGrid(Param(), sweep_values=[32, 64])
+            batch=ParamGrid(Param(), sweep_values=[32, 64]),
         )
         sweeper = ParamSweeper(params)
         combinations = list(sweeper)
@@ -321,17 +296,14 @@ class TestParamSweeper:
         """Test __len__ returns correct count without generating."""
         params = ParameterSet(
             lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]),
-            batch=ParamGrid(Param(), sweep_values=[32, 64, 128])
+            batch=ParamGrid(Param(), sweep_values=[32, 64, 128]),
         )
         sweeper = ParamSweeper(params)
         assert len(sweeper) == 6  # 2 * 3
 
     def test_sweep_no_grids(self):
         """Test sweeper with no ParamGrid returns single set."""
-        params = ParameterSet(
-            lr=Param(default=0.01),
-            epochs=Param(default=100)
-        )
+        params = ParameterSet(lr=Param(default=0.01), epochs=Param(default=100))
         sweeper = ParamSweeper(params)
         combinations = list(sweeper)
         assert len(combinations) == 1
@@ -340,7 +312,7 @@ class TestParamSweeper:
         """Test that sweep order is deterministic (sorted by name)."""
         params = ParameterSet(
             z_param=ParamGrid(Param(), sweep_values=[1, 2]),
-            a_param=ParamGrid(Param(), sweep_values=[10, 20])
+            a_param=ParamGrid(Param(), sweep_values=[10, 20]),
         )
         sweeper = ParamSweeper(params)
         combinations1 = list(sweeper)
@@ -352,9 +324,7 @@ class TestParamSweeper:
 
     def test_sweep_generate_all(self):
         """Test generate_all() returns list."""
-        params = ParameterSet(
-            lr=ParamGrid(Param(), sweep_values=[0.01, 0.001])
-        )
+        params = ParameterSet(lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]))
         sweeper = ParamSweeper(params)
         combinations = sweeper.generate_all()
         assert isinstance(combinations, list)
@@ -362,9 +332,7 @@ class TestParamSweeper:
 
     def test_sweep_is_iterable(self):
         """Test sweeper is directly iterable."""
-        params = ParameterSet(
-            lr=ParamGrid(Param(), sweep_values=[0.01, 0.001])
-        )
+        params = ParameterSet(lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]))
         sweeper = ParamSweeper(params)
 
         # Should work in for loop
@@ -375,9 +343,7 @@ class TestParamSweeper:
 
     def test_sweep_each_combination_is_copy(self):
         """Test that each generated ParameterSet is independent."""
-        params = ParameterSet(
-            lr=ParamGrid(Param(), sweep_values=[0.01, 0.001])
-        )
+        params = ParameterSet(lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]))
         sweeper = ParamSweeper(params)
         combinations = list(sweeper)
 

@@ -1,4 +1,5 @@
 """Parameter assignment from configuration sources."""
+
 from pathlib import Path
 from typing import Any, List, Protocol, Union
 
@@ -14,15 +15,14 @@ class Config(Protocol):
 
     Provide a dictionary-like interface to access configuration values.
     """
+
     def keys(self) -> List[str]:
         """Return the configuration keys."""
         ...
 
-    def __getitem__(self, key: str) -> Any:
-        ...
+    def __getitem__(self, key: str) -> Any: ...
 
-    def __contains__(self, key: str) -> bool:
-        ...
+    def __contains__(self, key: str) -> bool: ...
 
 
 class _AssignmentStrategy(Protocol):
@@ -356,13 +356,8 @@ class ParamAssigner:
         if strict:
             unknown = config_keys - param_keys
             if unknown:
-                paths = [
-                    f"{path}.{key}" if path else key
-                    for key in sorted(unknown)
-                ]
-                raise UnknownParameterError(
-                    f"Unknown parameter(s) in config: {', '.join(paths)}"
-                )
+                paths = [f"{path}.{key}" if path else key for key in sorted(unknown)]
+                raise UnknownParameterError(f"Unknown parameter(s) in config: {', '.join(paths)}")
 
         matching_keys = param_keys & config_keys
         for key in matching_keys:

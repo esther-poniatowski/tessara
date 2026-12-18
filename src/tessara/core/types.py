@@ -1,7 +1,7 @@
 """Shared type definitions for the tessara framework."""
+
 from collections.abc import Iterable, Mapping
 from typing import Any, Dict, List, Protocol, Tuple, TypeAlias, runtime_checkable
-
 
 # --- Type Aliases ---------------------------------------------------------------------------------
 
@@ -10,6 +10,7 @@ Targets: TypeAlias = Iterable[str] | Mapping[str, str]
 
 
 # --- Protocols ------------------------------------------------------------------------------------
+
 
 @runtime_checkable
 class RuleProtocol(Protocol):
