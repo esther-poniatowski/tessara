@@ -659,7 +659,7 @@ class PatternRule(SingleValueRule[PatternValidationError]):
         PatternValidationError
             Error describing the pattern mismatch.
         """
-        return PatternValidationError(value, self.pattern)
+        return PatternValidationError(value, self.pattern.pattern)
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize the rule to a dictionary.

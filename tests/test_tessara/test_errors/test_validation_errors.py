@@ -21,6 +21,7 @@ from tessara.core.errors.handling import (
     OverrideParameterError,
     UnknownParameterError,
 )
+from tessara.validation.rules import PatternRule
 
 # --- Tests for the base ValidationError class -----------------------------------------------------
 
@@ -97,6 +98,15 @@ def test_pattern_validation_error():
     error = PatternValidationError("abc", r"\d+")  # value 'abc' not a digit
     with pytest.raises(PatternValidationError):
         raise error
+
+
+def test_pattern_rule_names_its_pattern_in_the_error():
+    """The error of a `PatternRule` states the regular expression as it was written."""
+    error = PatternRule(r"\d+").get_error("abc")
+
+    assert error is not None
+    assert error.pattern == r"\d+"
+    assert error.message == r"Value 'abc' does not match regex pattern '\d+'."
 
 
 def test_option_validation_error():
