@@ -17,7 +17,7 @@ Format diagnostic information on package and platform.
 * **Returns:**
   One-line summary of package name, version, OS, and Python version.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="module-tessara.core.parameters"></a>
 
@@ -37,13 +37,13 @@ Parameters support validation rules via the `rules` attribute. Nested
 
 ### *class* tessara.core.parameters.SweepMaterializationPolicy(strict=True)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Policy controlling how sweep candidates become concrete Param objects.
 
 <a id="tessara.core.parameters.SweepMaterializationPolicy.strict"></a>
 
-#### strict *: [bool](https://docs.python.org/3/library/functions.html#bool)* *= True*
+#### strict *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
 
 Whether to validate values during materialization.
 
@@ -55,7 +55,7 @@ Traverse a nested ParameterSet structure using a dot-separated path.
 
 * **Parameters:**
   * **params** ([*ParameterSet*](#tessara.core.parameters.ParameterSet)) – Root parameter set to start traversal from.
-  * **path** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Dot-separated path to the target parameter or nested set
+  * **path** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Dot-separated path to the target parameter or nested set
     (e.g., `"model.layers.hidden"`).
 * **Returns:**
   The resolved object at the end of the path.
@@ -68,7 +68,7 @@ Traverse a nested ParameterSet structure using a dot-separated path.
 
 ### *class* tessara.core.parameters.Param(default=None, rules=None)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Define a parameter with properties and constraints for runtime validation.
 
@@ -132,7 +132,7 @@ Set the parameter value at runtime.
 
 * **Parameters:**
   * **value** (*Any*) – Value to set.
-  * **strict** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default False*) – If True, validate the value against all registered rules before setting.
+  * **strict** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default False*) – If True, validate the value against all registered rules before setting.
     Raises ValidationError if any rule fails.
 * **Returns:**
   Self, for method chaining.
@@ -166,14 +166,14 @@ Return the explicitly set value, or None if not set.
 
 <a id="tessara.core.parameters.Param.is_set"></a>
 
-#### *property* is_set *: [bool](https://docs.python.org/3/library/functions.html#bool)*
+#### *property* is_set *: [bool](https://docs.python.org/3/builtins/functions.html#bool)*
 
 Return `True` if the value has been explicitly set (even to `None`).
 
 * **Returns:**
   Whether a runtime value has been assigned.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.core.parameters.Param.get"></a>
 
@@ -197,7 +197,7 @@ Add a rule to validate the parameter.
   **rule** ([*RuleProtocol*](#tessara.core.types.RuleProtocol)) – Any object implementing `check(value) -> bool` and
   `get_error(value) -> Exception | None`.
 * **Raises:**
-  [**TypeError**](https://docs.python.org/3/library/exceptions.html#TypeError) – If *rule* does not satisfy the RuleProtocol.
+  [**TypeError**](https://docs.python.org/3/builtins/exceptions.html#TypeError) – If *rule* does not satisfy the RuleProtocol.
 
 <a id="tessara.core.parameters.Param.copy"></a>
 
@@ -225,7 +225,7 @@ Serialize the parameter to a dictionary.
   - ‘default’: Default value (if set)
   - ‘rules’: List of serialized rules
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 ### Example
 
@@ -242,7 +242,7 @@ Serialize the parameter to a dictionary.
 Create a Param instance from a dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Dictionary containing ‘value’ and/or ‘default’ keys.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Dictionary containing ‘value’ and/or ‘default’ keys.
   * **registry** ([*RuleRegistryProtocol*](#tessara.core.types.RuleRegistryProtocol) *,* *optional*) – Registry used to deserialize rules. If not provided, the default registry is used.
 * **Returns:**
   New parameter instance with the specified values.
@@ -262,12 +262,12 @@ Create a Param instance from a dictionary.
 
 ### *class* tessara.core.parameters.ParameterSet(\*args, relation_rules=None, \*\*kwargs)
 
-Bases: [`UserDict`](https://docs.python.org/3/library/collections.html#collections.UserDict)[[`str`](https://docs.python.org/3/library/stdtypes.html#str), [`Param`](#tessara.core.parameters.Param)]
+Bases: [`UserDict`](https://docs.python.org/3/library/collections.html#collections.UserDict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Param`](#tessara.core.parameters.Param)]
 
 Manage a collection of parameters.
 
 * **Parameters:**
-  * **\*args** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – Positional arguments to initialize the parameter set.
+  * **\*args** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict)) – Positional arguments to initialize the parameter set.
     Used to pass a dictionary as the first argument.
   * **relation_rules** (*List* *[**RelationRule* *]* *,* *optional*) – Relation rules to apply to the parameters. Each element is a tuple (rule, targets).
   * **\*\*kwargs** ([*Param*](#tessara.core.parameters.Param)) – Keyword arguments to initialize the parameter set.
@@ -327,7 +327,7 @@ Access nested Param or ParameterSet objects via dot notation:
 Add a new parameter in the set with a unique name.
 
 * **Parameters:**
-  * **name** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Unique key for the parameter.
+  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Unique key for the parameter.
   * **param** (*Any*) – If `param` is already a Param or ParameterSet, it will be added directly.
     Otherwise, a new Param object will be created with the provided value as the default.
 
@@ -338,7 +338,7 @@ Add a new parameter in the set with a unique name.
 Remove a parameter from the set by its name.
 
 * **Parameters:**
-  **name** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Key of the parameter to remove.
+  **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Key of the parameter to remove.
 
 <a id="tessara.core.parameters.ParameterSet.get"></a>
 
@@ -347,7 +347,7 @@ Remove a parameter from the set by its name.
 Retrieve the *value* of a parameter by its name.
 
 * **Parameters:**
-  **name** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Parameter name (single segment, no dot notation).
+  **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Parameter name (single segment, no dot notation).
 * **Returns:**
   The current value if set, otherwise the default.
 * **Return type:**
@@ -360,7 +360,7 @@ Retrieve the *value* of a parameter by its name.
 Retrieve a parameter value by name, supporting dot notation.
 
 * **Parameters:**
-  **name** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Parameter name, possibly dot-separated (e.g. `"model.lr"`).
+  **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Parameter name, possibly dot-separated (e.g. `"model.lr"`).
 * **Returns:**
   The current value if set, otherwise the default.
 * **Return type:**
@@ -377,7 +377,7 @@ Set the value of an existing parameter by name.
 Supports dot notation for nested parameters (e.g. `"model.lr"`).
 
 * **Parameters:**
-  * **name** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Parameter name, possibly dot-separated.
+  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Parameter name, possibly dot-separated.
   * **value** (*Any*) – Value to assign.
 * **Raises:**
   [**UnknownParameterError**](#tessara.core.errors.handling.UnknownParameterError) – If the parameter does not exist.
@@ -389,7 +389,7 @@ Supports dot notation for nested parameters (e.g. `"model.lr"`).
 Register a rule for a specific parameter already present in the set.
 
 * **Parameters:**
-  * **target** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Name of the parameter targeted by the rule.
+  * **target** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the parameter targeted by the rule.
   * **rule** ([*RuleProtocol*](#tessara.core.types.RuleProtocol)) – Validation rule to apply to the parameter.
 
 ### Examples
@@ -448,12 +448,12 @@ Create a deep copy of the parameter set, including all nested ParameterSets and 
 Serialize the parameter set to a dictionary.
 
 * **Parameters:**
-  **values_only** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default False*) – If True, return only the current values (or defaults) of parameters.
+  **values_only** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default False*) – If True, return only the current values (or defaults) of parameters.
   If False, return the full serialization including Param metadata.
 * **Returns:**
   Dictionary representation of the parameter set.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 ### Examples
 
@@ -487,8 +487,8 @@ Nested parameter sets are recursively serialized:
 Create a ParameterSet from a dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Dictionary to convert. Structure depends on `values_only`.
-  * **values_only** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default False*) – If True, treats values as parameter values/defaults directly.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Dictionary to convert. Structure depends on `values_only`.
+  * **values_only** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default False*) – If True, treats values as parameter values/defaults directly.
     If False, expects full Param serialization format.
 * **Returns:**
   New parameter set instance.
@@ -517,7 +517,7 @@ Nested dictionaries become nested ParameterSets:
 
 ### *class* tessara.core.parameters.ParamGrid(param, sweep_values=None, \*, policy=None)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Wrapper encapsulating a parameter intended for sweeping over multiple values.
 
@@ -599,7 +599,7 @@ Shared type definitions for the tessara framework.
 
 ### tessara.core.types.Targets *: [TypeAlias](https://docs.python.org/3/library/typing.html#typing.TypeAlias)* *= collections.abc.Iterable[str] | collections.abc.Mapping[str, str]*
 
-Specification of target parameters by name, as either a list of strings or a mapping of strings.
+Specification of target parameters by name, either a list of strings or a mapping of strings.
 
 <a id="tessara.core.types.RuleProtocol"></a>
 
@@ -682,7 +682,7 @@ Serialize a rule instance to a dictionary.
 Reconstruct a rule instance from a dictionary.
 
 * **Parameters:**
-  **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
 
 <a id="tessara.core.types.RelationRule"></a>
 
@@ -690,7 +690,7 @@ Reconstruct a rule instance from a dictionary.
 
 Tuple of a multi-value rule instance and its target specification.
 
-alias of `Tuple`[[`MultiValueRuleProtocol`](#tessara.core.types.MultiValueRuleProtocol), [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/library/stdtypes.html#str)] | [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/library/stdtypes.html#str), [`str`](https://docs.python.org/3/library/stdtypes.html#str)]]
+alias of `Tuple`[[`MultiValueRuleProtocol`](#tessara.core.types.MultiValueRuleProtocol), [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
 <a id="module-tessara.core.errors.handling"></a>
 
@@ -712,7 +712,7 @@ Exception raised when a parameter is missing.
 
 ### *exception* tessara.core.errors.handling.OverrideParameterError
 
-Bases: [`Exception`](https://docs.python.org/3/library/exceptions.html#Exception)
+Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
 Exception raised when a parameter is overridden in a ParameterSet.
 
@@ -720,7 +720,7 @@ Exception raised when a parameter is overridden in a ParameterSet.
 
 ### *exception* tessara.core.errors.handling.UnknownParameterError
 
-Bases: [`KeyError`](https://docs.python.org/3/library/exceptions.html#KeyError)
+Bases: [`KeyError`](https://docs.python.org/3/builtins/exceptions.html#KeyError)
 
 Exception raised when a parameter name is not found in a ParameterSet.
 
@@ -736,16 +736,16 @@ Custom exceptions raised during the validation of parameters.
 
 ### *exception* tessara.core.errors.validation.ValidationError(message=None)
 
-Bases: [`Exception`](https://docs.python.org/3/library/exceptions.html#Exception)
+Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
 Base class for all validation errors, raised when a parameter is invalid.
 
 * **Parameters:**
-  **message** ([*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *optional*) – Explicit error message. When `None`, `format_message` is called.
+  **message** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *optional*) – Explicit error message. When `None`, `format_message` is called.
 
 > **See also**
 >
-> [`Exception`](https://docs.python.org/3/library/exceptions.html#Exception)
+> [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 > : Base class for all exceptions in Python.
 
 <a id="tessara.core.errors.validation.ValidationError.format_message"></a>
@@ -762,7 +762,7 @@ Default implementation: Static message.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.TypeValidationError"></a>
 
@@ -774,7 +774,7 @@ Exception raised when a parameter has an invalid type.
 
 * **Parameters:**
   * **value** (*Any*) – The value that failed type validation.
-  * **expected_type** ([*type*](https://docs.python.org/3/library/functions.html#type) *|* [*tuple*](https://docs.python.org/3/library/stdtypes.html#tuple) *[*[*type*](https://docs.python.org/3/library/functions.html#type) *]*) – The required type(s).
+  * **expected_type** ([*type*](https://docs.python.org/3/builtins/functions.html#type) *|* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*type*](https://docs.python.org/3/builtins/functions.html#type) *,*  *...* *]*) – The required type(s).
 
 ### Examples
 
@@ -805,7 +805,7 @@ Format a message describing the type mismatch.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.RangeValidationError"></a>
 
@@ -817,10 +817,10 @@ Exception raised when a parameter is out of bounds.
 
 * **Parameters:**
   * **value** (*Any*) – The value that fell outside the allowed range.
-  * **ge** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Minimum value (inclusive).
-  * **gt** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Minimum value (exclusive).
-  * **le** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Maximum value (inclusive).
-  * **lt** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Maximum value (exclusive).
+  * **ge** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Minimum value (inclusive).
+  * **gt** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Minimum value (exclusive).
+  * **le** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Maximum value (inclusive).
+  * **lt** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Maximum value (exclusive).
 
 ### Examples
 
@@ -840,7 +840,7 @@ Format a message listing the violated boundary constraints.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.PatternValidationError"></a>
 
@@ -852,7 +852,7 @@ Exception raised when a parameter does not match a regular expression.
 
 * **Parameters:**
   * **value** (*Any*) – The value that did not match the pattern.
-  * **pattern** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Regular expression pattern that was expected.
+  * **pattern** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Regular expression pattern that was expected.
 
 ### Examples
 
@@ -872,7 +872,7 @@ Format a message showing the value and expected pattern.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.OptionValidationError"></a>
 
@@ -904,7 +904,7 @@ Format a message listing the allowed options.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.CustomValidationError"></a>
 
@@ -916,7 +916,7 @@ Exception raised when a custom validation rule fails.
 
 * **Parameters:**
   * **value** (*Any*) – The value that did not pass the custom check.
-  * **func** (*Callable* *[* *[**Any* *]* *,* [*bool*](https://docs.python.org/3/library/functions.html#bool) *]*) – The validation function that rejected the value.
+  * **func** (*Callable* *[* *[**Any* *]* *,* [*bool*](https://docs.python.org/3/builtins/functions.html#bool) *]*) – The validation function that rejected the value.
 
 ### Examples
 
@@ -938,7 +938,7 @@ Format a message naming the custom function that failed.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.RelationValidationError"></a>
 
@@ -949,9 +949,9 @@ Bases: [`ValidationError`](#tessara.core.errors.validation.ValidationError)
 Exception raised when a relational validation rule fails (targets multiple parameters).
 
 * **Parameters:**
-  * **func** (*Callable* *[* *...* *,* [*bool*](https://docs.python.org/3/library/functions.html#bool) *]*) – Relational validation function that was not satisfied.
+  * **func** (*Callable* *[* *...* *,* [*bool*](https://docs.python.org/3/builtins/functions.html#bool) *]*) – Relational validation function that was not satisfied.
   * **args** (*Iterable* *[**Any* *]* *,* *optional*) – Positional arguments passed to the function.
-  * **kwargs** (*Mapping* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]* *,* *optional*) – Keyword arguments passed to the function.
+  * **kwargs** (*Mapping* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]* *,* *optional*) – Keyword arguments passed to the function.
 
 ### Notes
 
@@ -981,7 +981,8 @@ Pass values as positional arguments:
 >>> raise RelationValidationError(is_greater_than, args=[1, 2])
 Traceback (most recent call last):
 ...
-RelationValidationError: Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`.
+RelationValidationError: Values do not satisfy the relation when calling
+`is_greater_than(x=1, y=2)`.
 ```
 
 Pass values as keyword arguments:
@@ -990,7 +991,8 @@ Pass values as keyword arguments:
 >>> raise RelationValidationError(is_greater_than, kwargs={'x': 1, 'y': 2})
 Traceback (most recent call last):
 ...
-RelationValidationError: Values do not satisfy the relation when calling `is_greater_than(x=1, y=2)`.
+RelationValidationError: Values do not satisfy the relation when calling
+`is_greater_than(x=1, y=2)`.
 ```
 
 <a id="tessara.core.errors.validation.RelationValidationError.format_message"></a>
@@ -1002,7 +1004,7 @@ Format a message binding the arguments to the function signature.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.bind_function_arguments"></a>
 
@@ -1011,9 +1013,9 @@ Format a message binding the arguments to the function signature.
 Bind arguments to a function signature.
 
 * **Parameters:**
-  * **func** (*Callable* *[* *...* *,* [*bool*](https://docs.python.org/3/library/functions.html#bool) *]*) – Function to bind arguments to.
+  * **func** (*Callable* *[* *...* *,* [*bool*](https://docs.python.org/3/builtins/functions.html#bool) *]*) – Function to bind arguments to.
   * **args** (*Iterable* *[**Any* *]*) – Positional arguments to bind.
-  * **kwargs** (*Mapping* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Keyword arguments to bind.
+  * **kwargs** (*Mapping* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Keyword arguments to bind.
 * **Returns:**
   Bound arguments to the function signature, exposing `args`,
   `kwargs`, `arguments`, and `signature`.
@@ -1029,7 +1031,7 @@ Bases: [`ValidationError`](#tessara.core.errors.validation.ValidationError)
 Exception raised when a validation check fails to execute, i.e. no outcome can be determined.
 
 * **Parameters:**
-  **exception** ([*Exception*](https://docs.python.org/3/library/exceptions.html#Exception)) – Original exception raised during the check execution.
+  **exception** ([*Exception*](https://docs.python.org/3/builtins/exceptions.html#Exception)) – Original exception raised during the check execution.
 
 <a id="tessara.core.errors.validation.CheckError.format_message"></a>
 
@@ -1040,7 +1042,7 @@ Format a message wrapping the original exception.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.CompositeValidationError"></a>
 
@@ -1051,10 +1053,10 @@ Bases: [`ValidationError`](#tessara.core.errors.validation.ValidationError)
 Exception raised when a composite validation rule (AndRule or OrRule) fails.
 
 * **Parameters:**
-  * **errors** ([*list*](https://docs.python.org/3/library/stdtypes.html#list)) – Individual errors from the sub-rules that failed.
-  * **operator** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – The logical operator (‘AND’ or ‘OR’).
+  * **errors** ([*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *[*[*ValidationError*](#tessara.core.errors.validation.ValidationError) *]*) – Individual errors from the sub-rules that failed.
+  * **operator** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – The logical operator (‘AND’ or ‘OR’).
   * **value** (*Any* *,* *optional*) – The value that failed validation.
-  * **rule_ids** ([*list*](https://docs.python.org/3/library/stdtypes.html#list) *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *]* *,* *optional*) – Names of the rules that failed.
+  * **rule_ids** ([*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]* *,* *optional*) – Names of the rules that failed.
 
 <a id="tessara.core.errors.validation.CompositeValidationError.format_message"></a>
 
@@ -1065,7 +1067,7 @@ Format a message aggregating sub-rule failures.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.CompositeValidationError.to_dict"></a>
 
@@ -1076,7 +1078,7 @@ Serialize the composite error to a dictionary.
 * **Returns:**
   Dictionary representation of the error.
 * **Return type:**
-  [dict](https://docs.python.org/3/library/stdtypes.html#dict)
+  [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.core.errors.validation.GlobalValidationError"></a>
 
@@ -1102,7 +1104,7 @@ Format a combined message from all individual errors.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="tessara.core.errors.validation.RuleDeserializationError"></a>
 
@@ -1113,9 +1115,9 @@ Bases: [`ValidationError`](#tessara.core.errors.validation.ValidationError)
 Exception raised when serialized validation policy cannot be materialized safely.
 
 * **Parameters:**
-  * **reason** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Description of why deserialization failed.
-  * **rule_type** ([*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *optional*) – Serialized rule type name, if available.
-  * **payload** (*Mapping* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]* *,* *optional*) – Serialized data that could not be deserialized.
+  * **reason** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Description of why deserialization failed.
+  * **rule_type** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *optional*) – Serialized rule type name, if available.
+  * **payload** (*Mapping* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]* *,* *optional*) – Serialized data that could not be deserialized.
 
 <a id="tessara.core.errors.validation.RuleDeserializationError.format_message"></a>
 
@@ -1126,4 +1128,4 @@ Format a message identifying the rule type and failure reason.
 * **Returns:**
   Human-readable error message.
 * **Return type:**
-  [str](https://docs.python.org/3/library/stdtypes.html#str)
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)

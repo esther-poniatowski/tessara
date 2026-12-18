@@ -59,13 +59,13 @@ ValidationError: "Error message with dynamic placeholders: 'wrong_value'."
 
 <a id="tessara.validation.rules.Rule.check"></a>
 
-#### *abstract* check(\*args, \*\*kwargs)
+#### *abstractmethod* check(\*args, \*\*kwargs)
 
 Check the validity of input values.
 
 * **Parameters:**
-  * **\*args** – Input values to check (number and types of arguments depend on the rule subclass).
-  * **\*\*kwargs** – Input values to check (number and types of arguments depend on the rule subclass).
+  * **\*args** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Input values to check (number and types of arguments depend on the rule subclass).
+  * **\*\*kwargs** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Input values to check (number and types of arguments depend on the rule subclass).
 
 <a id="tessara.validation.rules.Rule.get_error"></a>
 
@@ -74,8 +74,8 @@ Check the validity of input values.
 Create error only if validation fails.
 
 * **Parameters:**
-  * **\*args** – Positional values forwarded to `check` and `create_error`.
-  * **\*\*kwargs** – Keyword values forwarded to `check` and `create_error`.
+  * **\*args** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Positional values forwarded to `check` and `create_error`.
+  * **\*\*kwargs** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Keyword values forwarded to `check` and `create_error`.
 * **Returns:**
   A validation error when the check fails, `None` otherwise.
 * **Return type:**
@@ -83,13 +83,13 @@ Create error only if validation fails.
 
 <a id="tessara.validation.rules.Rule.create_error"></a>
 
-#### *abstract* create_error(\*args, \*\*kwargs)
+#### *abstractmethod* create_error(\*args, \*\*kwargs)
 
 Create a specific error associated with a rule’s failure.
 
 * **Parameters:**
-  * **\*args** – Positional values describing the failed input.
-  * **\*\*kwargs** – Keyword values describing the failed input.
+  * **\*args** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Positional values describing the failed input.
+  * **\*\*kwargs** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Keyword values describing the failed input.
 
 <a id="tessara.validation.rules.Rule.to_dict"></a>
 
@@ -100,9 +100,9 @@ Serialize a rule to a dictionary.
 * **Returns:**
   Dictionary representation of the rule.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 * **Raises:**
-  [**NotImplementedError**](https://docs.python.org/3/library/exceptions.html#NotImplementedError) – If the subclass does not implement serialization.
+  [**NotImplementedError**](https://docs.python.org/3/builtins/exceptions.html#NotImplementedError) – If the subclass does not implement serialization.
 
 <a id="tessara.validation.rules.Rule.from_dict"></a>
 
@@ -111,14 +111,14 @@ Serialize a rule to a dictionary.
 Deserialize a rule from a dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Registry used for resolving nested rule types.
 * **Returns:**
   Reconstructed rule instance.
 * **Return type:**
   [Rule](#tessara.validation.rules.Rule)
 * **Raises:**
-  [**NotImplementedError**](https://docs.python.org/3/library/exceptions.html#NotImplementedError) – If the subclass does not implement deserialization.
+  [**NotImplementedError**](https://docs.python.org/3/builtins/exceptions.html#NotImplementedError) – If the subclass does not implement deserialization.
 
 <a id="tessara.validation.rules.UnknownRule"></a>
 
@@ -129,7 +129,7 @@ Bases: [`Rule`](#tessara.validation.rules.Rule)[[`ValidationError`](core.md#tess
 Fallback rule for unknown or unsupported serialized rules.
 
 * **Parameters:**
-  **payload** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Original serialized data that could not be resolved.
+  **payload** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Original serialized data that could not be resolved.
 
 <a id="tessara.validation.rules.UnknownRule.check"></a>
 
@@ -138,12 +138,12 @@ Fallback rule for unknown or unsupported serialized rules.
 Return `False` unconditionally.
 
 * **Parameters:**
-  * **\*args** – Ignored positional arguments.
-  * **\*\*kwargs** – Ignored keyword arguments.
+  * **\*args** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Ignored positional arguments.
+  * **\*\*kwargs** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Ignored keyword arguments.
 * **Returns:**
   Always `False`.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.UnknownRule.create_error"></a>
 
@@ -152,8 +152,8 @@ Return `False` unconditionally.
 Return a deserialization error wrapping the original payload.
 
 * **Parameters:**
-  * **\*args** – Ignored positional arguments.
-  * **\*\*kwargs** – Ignored keyword arguments.
+  * **\*args** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Ignored positional arguments.
+  * **\*\*kwargs** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Ignored keyword arguments.
 * **Returns:**
   Error containing the unresolved payload.
 * **Return type:**
@@ -168,7 +168,7 @@ Serialize the unknown rule back to its original payload.
 * **Returns:**
   Dictionary containing the original payload.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.UnknownRule.from_dict"></a>
 
@@ -177,7 +177,7 @@ Serialize the unknown rule back to its original payload.
 Reconstruct from the raw payload dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Rule registry (unused).
 * **Returns:**
   Reconstructed instance.
@@ -188,7 +188,7 @@ Reconstruct from the raw payload dictionary.
 
 ### *class* tessara.validation.rules.RuleRegistry
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Registry for rule serialization and deserialization.
 
@@ -202,7 +202,7 @@ Register a rule class.
 
 * **Parameters:**
   * **rule_cls** (*Type* *[*[*Rule*](#tessara.validation.rules.Rule) *]*) – Rule class to register.
-  * **name** ([*str*](https://docs.python.org/3/library/stdtypes.html#str) *|* *None*) – Key under which to store the class. Defaults to `rule_cls.__name__`.
+  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*) – Key under which to store the class. Defaults to `rule_cls.__name__`.
 
 <a id="tessara.validation.rules.RuleRegistry.serialize"></a>
 
@@ -215,7 +215,7 @@ Serialize a rule to a dictionary.
 * **Returns:**
   Dictionary representation including a `"type"` key.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.RuleRegistry.deserialize"></a>
 
@@ -224,7 +224,7 @@ Serialize a rule to a dictionary.
 Deserialize a rule from a dictionary.
 
 * **Parameters:**
-  **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload containing at least a `"type"` key.
+  **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload containing at least a `"type"` key.
 * **Returns:**
   Reconstructed rule instance.
 * **Return type:**
@@ -250,29 +250,29 @@ Its nature is checked in the Validator class to trigger the appropriate logic fo
 
 <a id="tessara.validation.rules.SingleValueRule.check"></a>
 
-#### *abstract* check(value)
+#### *abstractmethod* check(value)
 
 Check the validity of a single value.
 
 * **Parameters:**
-  **value** – Value to validate.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to validate.
 * **Returns:**
   `True` if the value is valid.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.SingleValueRule.create_error"></a>
 
-#### *abstract* create_error(value)
+#### *abstractmethod* create_error(value)
 
 Create the error for a single failed value.
 
 * **Parameters:**
-  **value** – Value that failed validation.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that failed validation.
 * **Returns:**
   Specific validation error for the failure.
 * **Return type:**
-  [E](#tessara.validation.rules.E) | None
+  [E](#tessara.validation.rules.E)
 
 <a id="tessara.validation.rules.TypeRule"></a>
 
@@ -283,16 +283,16 @@ Bases: [`SingleValueRule`](#tessara.validation.rules.SingleValueRule)[[`TypeVali
 Rule checking if a value is a specific type.
 
 * **Parameters:**
-  **expected_type** ([*type*](https://docs.python.org/3/library/functions.html#type) *|* [*tuple*](https://docs.python.org/3/library/stdtypes.html#tuple) *[*[*type*](https://docs.python.org/3/library/functions.html#type) *]*) – Required type(s) for the value.
+  **expected_type** ([*type*](https://docs.python.org/3/builtins/functions.html#type) *|* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*type*](https://docs.python.org/3/builtins/functions.html#type) *,*  *...* *]*) – Required type(s) for the value.
 * **Raises:**
-  [**TypeError**](https://docs.python.org/3/library/exceptions.html#TypeError) – If the expected type is not a type or a tuple of types.
+  [**TypeError**](https://docs.python.org/3/builtins/exceptions.html#TypeError) – If the expected type is not a type or a tuple of types.
 
 > **See also**
 >
 > `TypeValidationError`
 > : Custom exception raised when a parameter has an invalid type.
 >
-> [`isinstance`](https://docs.python.org/3/library/functions.html#isinstance), `class_or_tuple`
+> [`isinstance`](https://docs.python.org/3/builtins/functions.html#isinstance), `class_or_tuple`
 
 ### Examples
 
@@ -319,11 +319,11 @@ False
 Return `True` if *value* is an instance of the expected type.
 
 * **Parameters:**
-  **value** – Value to type-check.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to type-check.
 * **Returns:**
   `True` if *value* matches the expected type.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.TypeRule.create_error"></a>
 
@@ -332,7 +332,7 @@ Return `True` if *value* is an instance of the expected type.
 Create a type-validation error for *value*.
 
 * **Parameters:**
-  **value** – Value that failed the type check.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that failed the type check.
 * **Returns:**
   Error describing the type mismatch.
 * **Return type:**
@@ -347,7 +347,7 @@ Serialize the rule to a dictionary.
 * **Returns:**
   Dictionary containing the expected type specification.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.TypeRule.from_dict"></a>
 
@@ -356,8 +356,8 @@ Serialize the rule to a dictionary.
 Reconstruct from a serialized dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
-  * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Registry used for type resolution.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Rule registry (unused).
 * **Returns:**
   Reconstructed instance.
 * **Return type:**
@@ -372,10 +372,10 @@ Bases: [`SingleValueRule`](#tessara.validation.rules.SingleValueRule)[[`RangeVal
 Rule checking if a value is within a range.
 
 * **Parameters:**
-  * **ge** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Minimum value (inclusive).
-  * **gt** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Minimum value (exclusive).
-  * **le** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Maximum value (inclusive).
-  * **lt** ([*float*](https://docs.python.org/3/library/functions.html#float) *,* *optional*) – Maximum value (exclusive).
+  * **ge** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Minimum value (inclusive).
+  * **gt** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Minimum value (exclusive).
+  * **le** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Maximum value (inclusive).
+  * **lt** ([*float*](https://docs.python.org/3/builtins/functions.html#float) *,* *optional*) – Maximum value (exclusive).
 
 > **See also**
 >
@@ -397,11 +397,11 @@ False
 Return `True` if *value* falls within the configured bounds.
 
 * **Parameters:**
-  **value** – Value to check against the range boundaries.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to check against the range boundaries.
 * **Returns:**
   `True` if *value* satisfies all configured bounds.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.RangeRule.create_error"></a>
 
@@ -410,7 +410,7 @@ Return `True` if *value* falls within the configured bounds.
 Create a range-validation error for *value*.
 
 * **Parameters:**
-  **value** – Value that fell outside the range.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that fell outside the range.
 * **Returns:**
   Error describing which bounds were violated.
 * **Return type:**
@@ -425,7 +425,7 @@ Serialize the rule to a dictionary.
 * **Returns:**
   Dictionary containing the range boundaries.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.RangeRule.from_dict"></a>
 
@@ -434,7 +434,7 @@ Serialize the rule to a dictionary.
 Reconstruct from a serialized dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Rule registry (unused).
 * **Returns:**
   Reconstructed instance.
@@ -450,9 +450,9 @@ Bases: [`SingleValueRule`](#tessara.validation.rules.SingleValueRule)[[`PatternV
 Rule checking if a value matches a regular expression pattern.
 
 * **Parameters:**
-  **pattern** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Regular expression pattern to match, if the parameter value is a string.
+  **pattern** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Regular expression pattern to match, if the parameter value is a string.
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/library/exceptions.html#ValueError) – If the pattern is not a valid regular expression.
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If the pattern is not a valid regular expression.
 
 > **See also**
 >
@@ -476,11 +476,11 @@ False
 Return `True` if *value* matches the compiled pattern.
 
 * **Parameters:**
-  **value** – Value to match against the pattern.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to match against the pattern.
 * **Returns:**
   `True` if the string representation of *value* matches.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.PatternRule.create_error"></a>
 
@@ -489,7 +489,7 @@ Return `True` if *value* matches the compiled pattern.
 Create a pattern-validation error for *value*.
 
 * **Parameters:**
-  **value** – Value that did not match the pattern.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that did not match the pattern.
 * **Returns:**
   Error describing the pattern mismatch.
 * **Return type:**
@@ -504,7 +504,7 @@ Serialize the rule to a dictionary.
 * **Returns:**
   Dictionary containing the pattern string.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.PatternRule.from_dict"></a>
 
@@ -513,7 +513,7 @@ Serialize the rule to a dictionary.
 Reconstruct from a serialized dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Rule registry (unused).
 * **Returns:**
   Reconstructed instance.
@@ -551,11 +551,11 @@ False
 Return `True` if *value* belongs to the allowed options.
 
 * **Parameters:**
-  **value** – Value to look up in the allowed set.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to look up in the allowed set.
 * **Returns:**
   `True` if *value* is in the options.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.OptionRule.create_error"></a>
 
@@ -564,7 +564,7 @@ Return `True` if *value* belongs to the allowed options.
 Create an option-validation error for *value*.
 
 * **Parameters:**
-  **value** – Value that was not among the allowed options.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that was not among the allowed options.
 * **Returns:**
   Error listing the allowed options.
 * **Return type:**
@@ -579,7 +579,7 @@ Serialize the rule to a dictionary.
 * **Returns:**
   Dictionary containing the allowed options.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.OptionRule.from_dict"></a>
 
@@ -588,7 +588,7 @@ Serialize the rule to a dictionary.
 Reconstruct from a serialized dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Rule registry (unused).
 * **Returns:**
   Reconstructed instance.
@@ -604,7 +604,7 @@ Bases: [`SingleValueRule`](#tessara.validation.rules.SingleValueRule)[[`CustomVa
 Rule checking if a value passes a custom validation function.
 
 * **Parameters:**
-  **func** (*Callable* *[* *[**Any* *]* *,* [*bool*](https://docs.python.org/3/library/functions.html#bool) *]*) – Custom validation function. It should take a single argument (value) and return a boolean.
+  **func** (*Callable* *[* *[**Any* *]* *,* [*bool*](https://docs.python.org/3/builtins/functions.html#bool) *]*) – Custom validation function. It should take a single argument (value) and return a boolean.
 
 > **See also**
 >
@@ -628,11 +628,11 @@ False
 Return `True` if the custom function accepts *value*.
 
 * **Parameters:**
-  **value** – Value to pass to the custom function.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to pass to the custom function.
 * **Returns:**
   Result of the custom validation function.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.CustomRule.create_error"></a>
 
@@ -641,7 +641,7 @@ Return `True` if the custom function accepts *value*.
 Create a custom-validation error for *value*.
 
 * **Parameters:**
-  **value** – Value that failed the custom validation.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that failed the custom validation.
 * **Returns:**
   Error referencing the custom function.
 * **Return type:**
@@ -656,7 +656,7 @@ Serialize the rule to a dictionary.
 * **Returns:**
   Dictionary with function metadata (not re-importable).
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.CustomRule.from_dict"></a>
 
@@ -665,14 +665,14 @@ Serialize the rule to a dictionary.
 Reconstruct from a serialized dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Rule registry (unused).
 * **Returns:**
   Never returned; always raises.
 * **Return type:**
   [CustomRule](#tessara.validation.rules.CustomRule)
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/library/exceptions.html#ValueError) – Always, because callables cannot be deserialized.
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – Always, because callables cannot be deserialized.
 
 <a id="tessara.validation.rules.AndRule"></a>
 
@@ -720,11 +720,11 @@ True
 Return `True` if all sub-rules accept *value*.
 
 * **Parameters:**
-  **value** – Value to validate against every sub-rule.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to validate against every sub-rule.
 * **Returns:**
   `True` if all sub-rules pass.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.AndRule.create_error"></a>
 
@@ -733,7 +733,7 @@ Return `True` if all sub-rules accept *value*.
 Collect errors from all failing sub-rules.
 
 * **Parameters:**
-  **value** – Value that failed at least one sub-rule.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that failed at least one sub-rule.
 * **Returns:**
   Composite error aggregating individual failures.
 * **Return type:**
@@ -748,7 +748,7 @@ Serialize the rule and its sub-rules to a dictionary.
 * **Returns:**
   Dictionary containing serialized sub-rules.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.AndRule.from_dict"></a>
 
@@ -757,7 +757,7 @@ Serialize the rule and its sub-rules to a dictionary.
 Reconstruct from a serialized dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Registry used to deserialize sub-rules.
 * **Returns:**
   Reconstructed instance.
@@ -816,11 +816,11 @@ True
 Return `True` if at least one sub-rule accepts *value*.
 
 * **Parameters:**
-  **value** – Value to validate against the sub-rules.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value to validate against the sub-rules.
 * **Returns:**
   `True` if any sub-rule passes.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.OrRule.create_error"></a>
 
@@ -829,7 +829,7 @@ Return `True` if at least one sub-rule accepts *value*.
 Collect errors from all failing sub-rules.
 
 * **Parameters:**
-  **value** – Value that failed all sub-rules.
+  **value** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Value that failed all sub-rules.
 * **Returns:**
   Composite error aggregating individual failures.
 * **Return type:**
@@ -844,7 +844,7 @@ Serialize the rule and its sub-rules to a dictionary.
 * **Returns:**
   Dictionary containing serialized sub-rules.
 * **Return type:**
-  Dict[[str](https://docs.python.org/3/library/stdtypes.html#str), Any]
+  Dict[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 
 <a id="tessara.validation.rules.OrRule.from_dict"></a>
 
@@ -853,7 +853,7 @@ Serialize the rule and its sub-rules to a dictionary.
 Reconstruct from a serialized dictionary.
 
 * **Parameters:**
-  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
+  * **data** (*Dict* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Serialized rule payload.
   * **registry** ([*RuleRegistry*](#tessara.validation.rules.RuleRegistry)) – Registry used to deserialize sub-rules.
 * **Returns:**
   Reconstructed instance.
@@ -869,7 +869,7 @@ Bases: [`Rule`](#tessara.validation.rules.Rule)[[`RelationValidationError`](core
 Rule checking a relationship or dependency between multiple parameters.
 
 * **Parameters:**
-  **func** (*Callable* *[* *...* *,* [*bool*](https://docs.python.org/3/library/functions.html#bool) *]*) – Function which takes several values, checks a relationship between them, and returns a
+  **func** (*Callable* *[* *...* *,* [*bool*](https://docs.python.org/3/builtins/functions.html#bool) *]*) – Function which takes several values, checks a relationship between them, and returns a
   boolean.
 
 ### Notes
@@ -912,12 +912,12 @@ False
 Delegate to the wrapped function.
 
 * **Parameters:**
-  * **\*args** – Positional values forwarded to the wrapped function.
-  * **\*\*kwargs** – Keyword values forwarded to the wrapped function.
+  * **\*args** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Positional values forwarded to the wrapped function.
+  * **\*\*kwargs** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Keyword values forwarded to the wrapped function.
 * **Returns:**
   Result of the wrapped function.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.rules.MultiValueRule.create_error"></a>
 
@@ -926,8 +926,8 @@ Delegate to the wrapped function.
 Create a relation-validation error for the given values.
 
 * **Parameters:**
-  * **\*args** – Positional values that failed the relation check.
-  * **\*\*kwargs** – Keyword values that failed the relation check.
+  * **\*args** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Positional values that failed the relation check.
+  * **\*\*kwargs** ([*Any*](https://docs.python.org/3/library/typing.html#typing.Any)) – Keyword values that failed the relation check.
 * **Returns:**
   Error referencing the wrapped function and its inputs.
 * **Return type:**
@@ -950,38 +950,38 @@ higher-level component that aggregates the outcomes of multiple rules.
 
 Type alias for values to validate against a rule, retrieved from the target names.
 
-alias of [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/library/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+alias of [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
 <a id="tessara.validation.validator.ReportEntry"></a>
 
 ### *class* tessara.validation.validator.ReportEntry(rule, targets, success=None, message='')
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Representation of a single validation report entry.
 
 <a id="tessara.validation.validator.ReportEntry.rule"></a>
 
-#### rule *: [str](https://docs.python.org/3/library/stdtypes.html#str)*
+#### rule *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
 
 Name of the rule that was checked.
 
 <a id="tessara.validation.validator.ReportEntry.targets"></a>
 
-#### targets *: [Iterable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[str](https://docs.python.org/3/library/stdtypes.html#str)] | [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/library/stdtypes.html#str), [str](https://docs.python.org/3/library/stdtypes.html#str)]*
+#### targets *: [Iterable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
 
-Specification of the parameter(s) to validate, by their names in the ParameterSet instance.
+Parameter(s) to validate, by their names in the ParameterSet instance.
 
 <a id="tessara.validation.validator.ReportEntry.success"></a>
 
-#### success *: [bool](https://docs.python.org/3/library/functions.html#bool) | [None](https://docs.python.org/3/library/constants.html#None)* *= None*
+#### success *: [bool](https://docs.python.org/3/builtins/functions.html#bool) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
 
 Outcome of the validation process. `True` if the check passed,
 `False` if it failed, `None` if it could not complete.
 
 <a id="tessara.validation.validator.ReportEntry.message"></a>
 
-#### message *: [str](https://docs.python.org/3/library/stdtypes.html#str)* *= ''*
+#### message *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
 Error message if the validation failed.
 
@@ -989,7 +989,7 @@ Error message if the validation failed.
 
 ### *class* tessara.validation.validator.ValidationRecorder
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Handle validation reports and error aggregation separately from validation execution.
 
@@ -1051,13 +1051,13 @@ Signal if any errors occurred.
 * **Returns:**
   `True` if at least one error was recorded.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 
 <a id="tessara.validation.validator.Checker"></a>
 
 ### *class* tessara.validation.validator.Checker(rule, targets)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Specifies and performs a single validation check on a ParameterSet.
 
@@ -1116,7 +1116,7 @@ Perform a single check of input values against a rule.
 
 ### *class* tessara.validation.validator.Validator(params, strict=False)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Validate input values against a set of rules.
 
@@ -1124,7 +1124,7 @@ Input values are fixed while several rules can be checked against them.
 
 * **Parameters:**
   * **params** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet)) – Set of parameters to validate.
-  * **strict** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default False*) – When `True`, raise `GlobalValidationError` on any failure.
+  * **strict** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default False*) – When `True`, raise `GlobalValidationError` on any failure.
 
 > **See also**
 >
@@ -1167,8 +1167,8 @@ Filter the checks to perform on the parameters based on the rule type.
 
 * **Parameters:**
   * **checks** (*List* *[*[*Checker*](#tessara.validation.validator.Checker) *]*) – Checks to filter based on the rule type.
-  * **include_only** (*Iterable* *[*[*Rule*](#tessara.validation.rules.Rule) *]*) – Rule types to include exclusively in the checks. It takes precedence over the `exclude`
-    argument if both are provided.
+  * **include_only** (*Iterable* *[*[*Rule*](#tessara.validation.rules.Rule) *]*) – Rule types to include exclusively in the checks. It takes precedence over the
+    `exclude` argument if both are provided.
   * **exclude** (*Iterable* *[*[*Rule*](#tessara.validation.rules.Rule) *]*) – Rule types to exclude from the checks, if the `only` argument is not provided.
 * **Returns:**
   Filtered checks.
@@ -1194,6 +1194,6 @@ Execute the full validation process over a set of parameters and rules.
 * **Returns:**
   True if all rules pass, False otherwise.
 * **Return type:**
-  [bool](https://docs.python.org/3/library/functions.html#bool)
+  [bool](https://docs.python.org/3/builtins/functions.html#bool)
 * **Raises:**
   [**GlobalValidationError**](core.md#tessara.core.errors.validation.GlobalValidationError) – If strict mode is enabled and any rule fails.

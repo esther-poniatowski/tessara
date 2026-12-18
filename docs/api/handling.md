@@ -33,7 +33,7 @@ Return the configuration keys.
 
 ### *class* tessara.handling.assigner.ParamAssigner(params)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Assign specific values to a set of parameters.
 
@@ -73,7 +73,7 @@ Load from dictionary:
 Set the value of an existing parameter by its name.
 
 * **Parameters:**
-  * **name** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Parameter name (supports dot notation for nested parameters).
+  * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Parameter name (supports dot notation for nested parameters).
   * **value** (*Any*) – Value to set.
 * **Returns:**
   Self, for method chaining.
@@ -93,8 +93,8 @@ Apply runtime configuration values to the parameters.
 
 * **Parameters:**
   * **config** ([*Config*](#tessara.handling.assigner.Config)) – Configuration values to apply (dict-like object).
-  * **recursive** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default True*) – If True, recursively apply nested dictionaries to nested ParameterSets.
-  * **strict** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default False*) – If True, raise on unknown config keys and validate values.
+  * **recursive** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default True*) – If True, recursively apply nested dictionaries to nested ParameterSets.
+  * **strict** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default False*) – If True, raise on unknown config keys and validate values.
 * **Returns:**
   Self, for method chaining.
 * **Return type:**
@@ -112,16 +112,16 @@ relevant keys which match the parameter names.
 Load configuration from a YAML file and apply to parameters.
 
 * **Parameters:**
-  * **path** ([*str*](https://docs.python.org/3/library/stdtypes.html#str) *or* *Path*) – Path to the YAML configuration file.
-  * **prefer_omegaconf** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default True*) – Use OmegaConf for loading if available.
-  * **strict** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default False*) – If True, raise on unknown config keys.
+  * **path** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *or* *Path*) – Path to the YAML configuration file.
+  * **prefer_omegaconf** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default True*) – Use OmegaConf for loading if available.
+  * **strict** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default False*) – If True, raise on unknown config keys.
 * **Returns:**
   Self, for method chaining.
 * **Return type:**
   [ParamAssigner](#tessara.handling.assigner.ParamAssigner)
 * **Raises:**
-  * [**ImportError**](https://docs.python.org/3/library/exceptions.html#ImportError) – If PyYAML is not installed.
-  * [**FileNotFoundError**](https://docs.python.org/3/library/exceptions.html#FileNotFoundError) – If the YAML file does not exist.
+  * [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – If PyYAML is not installed.
+  * [**FileNotFoundError**](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError) – If the YAML file does not exist.
 
 ### Notes
 
@@ -141,8 +141,8 @@ interpolation and merging). Otherwise, falls back to PyYAML.
 Apply configuration from a dictionary.
 
 * **Parameters:**
-  * **data** ([*dict*](https://docs.python.org/3/library/stdtypes.html#dict)) – Dictionary of parameter names to values.
-  * **strict** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default False*) – If True, raise on unknown config keys.
+  * **data** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* *Any* *]*) – Dictionary of parameter names to values.
+  * **strict** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default False*) – If True, raise on unknown config keys.
 * **Returns:**
   Self, for method chaining.
 * **Return type:**
@@ -169,7 +169,7 @@ Parameter binding to function signatures.
 
 ### *class* tessara.handling.binder.ParamBinder(params)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Bind parameters to a function signature.
 
@@ -251,7 +251,7 @@ Parameter set composition and merging.
 
 ### *class* tessara.handling.composer.ParamComposer(\*args, \*\*kwargs)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Merge a set of ParameterSets into a single ParameterSet.
 
@@ -260,8 +260,8 @@ Merge a set of ParameterSets into a single ParameterSet.
     default names will be the indices of the sets in the list.
   * **\*\*kwargs** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet)) – ParameterSets to compose, identified by a unique name.
 * **Raises:**
-  * [**TypeError**](https://docs.python.org/3/library/exceptions.html#TypeError) – If the values are not ParameterSet instances.
-  * [**ValueError**](https://docs.python.org/3/library/exceptions.html#ValueError) – If the names of the parameter sets are not unique.
+  * [**TypeError**](https://docs.python.org/3/builtins/exceptions.html#TypeError) – If the values are not ParameterSet instances.
+  * [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If the names of the parameter sets are not unique.
 
 <a id="tessara.handling.composer.ParamComposer.set_precedence"></a>
 
@@ -270,9 +270,9 @@ Merge a set of ParameterSets into a single ParameterSet.
 Set the order of precedence for the parameters.
 
 * **Parameters:**
-  **precedence** (*List* *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *]*) – Order of precedence for the parameters (by name).
+  **precedence** (*List* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*) – Order of precedence for the parameters (by name).
 * **Raises:**
-  [**ValueError**](https://docs.python.org/3/library/exceptions.html#ValueError) – If the precedence list does not include all the names of the parameter sets.
+  [**ValueError**](https://docs.python.org/3/builtins/exceptions.html#ValueError) – If the precedence list does not include all the names of the parameter sets.
 
 <a id="tessara.handling.composer.ParamComposer.merge"></a>
 
@@ -283,7 +283,7 @@ Merge two parameter sets.
 * **Parameters:**
   * **original** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet)) – Original parameter set.
   * **other** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet)) – Parameter set to merge with.
-  * **override** ([*bool*](https://docs.python.org/3/library/functions.html#bool)) – If True, override existing parameters with new values.
+  * **override** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – If True, override existing parameters with new values.
 * **Returns:**
   **merged** – Merged parameter set (new object).
 * **Return type:**
@@ -335,7 +335,7 @@ Parameter sweep generation over grids.
 
 ### *class* tessara.handling.sweeper.ParamSweeper(params)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Sweep over a grid of parameters with iterator/generator support.
 
@@ -408,7 +408,7 @@ Traversal and mutation helpers for ParameterSet trees.
 
 ### *class* tessara.handling.tree.ParameterTree(root)
 
-Bases: [`object`](https://docs.python.org/3/library/functions.html#object)
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Facade for parameter-tree traversal and replacement operations.
 
@@ -425,7 +425,7 @@ Top-level parameter set this tree wraps.
 Return the node at *path*, raising on missing segments.
 
 * **Parameters:**
-  **path** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Dot-separated path to the target node.
+  **path** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Dot-separated path to the target node.
 * **Returns:**
   The node found at the given path.
 * **Return type:**
@@ -440,7 +440,7 @@ Return the node at *path*, raising on missing segments.
 Return the concrete value at *path*.
 
 * **Parameters:**
-  **path** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Dot-separated path to the target parameter.
+  **path** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Dot-separated path to the target parameter.
 * **Returns:**
   The resolved value of the parameter.
 * **Return type:**
@@ -456,7 +456,7 @@ Yield `(dotted_path, node)` pairs for every leaf in the tree.
 
 * **Parameters:**
   * **params** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet) *or* *None* *,* *optional*) – Subtree to iterate. Defaults to `self.root`.
-  * **prefix** ([*tuple*](https://docs.python.org/3/library/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/library/stdtypes.html#str) *,*  *...* *]* *,* *optional*) – Path segments accumulated so far.
+  * **prefix** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]* *,* *optional*) – Path segments accumulated so far.
 * **Yields:**
   *tuple[str, ParameterNode]* – Dotted path and corresponding leaf node.
 
@@ -467,7 +467,7 @@ Yield `(dotted_path, node)` pairs for every leaf in the tree.
 Replace the node at *path* with *node*.
 
 * **Parameters:**
-  * **path** ([*str*](https://docs.python.org/3/library/stdtypes.html#str)) – Dot-separated path to the node to replace.
+  * **path** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Dot-separated path to the node to replace.
   * **node** (*ParameterNode*) – New node to insert at the given path.
 
 <a id="tessara.handling.tree.ParameterTree.merge"></a>
@@ -479,7 +479,7 @@ Merge *other* into a copy of *original*, optionally overriding existing entries.
 * **Parameters:**
   * **original** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet)) – Base parameter set to copy.
   * **other** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet)) – Parameter set whose entries are merged in.
-  * **override** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *optional*) – If `True`, entries in *other* overwrite existing keys. Default is `False`.
+  * **override** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *optional*) – If `True`, entries in *other* overwrite existing keys. Default is `False`.
 * **Returns:**
   A new parameter set containing the merged data.
 * **Return type:**
@@ -504,12 +504,12 @@ Configuration loading utilities.
 Load configuration from YAML with optional OmegaConf resolution.
 
 * **Parameters:**
-  * **path** ([*str*](https://docs.python.org/3/library/stdtypes.html#str) *|* *Path*) – Path to the YAML file.
-  * **prefer_omegaconf** ([*bool*](https://docs.python.org/3/library/functions.html#bool) *,* *default True*) – If True, try OmegaConf before PyYAML. If False, try PyYAML first.
+  * **path** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *Path*) – Path to the YAML file.
+  * **prefer_omegaconf** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool) *,* *default True*) – If True, try OmegaConf before PyYAML. If False, try PyYAML first.
 * **Returns:**
   Loaded configuration.
 * **Return type:**
-  [dict](https://docs.python.org/3/library/stdtypes.html#dict)
+  [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), Any]
 * **Raises:**
-  * [**FileNotFoundError**](https://docs.python.org/3/library/exceptions.html#FileNotFoundError) – If the YAML file does not exist at *path*.
-  * [**ImportError**](https://docs.python.org/3/library/exceptions.html#ImportError) – If neither `omegaconf` nor `pyyaml` is installed.
+  * [**FileNotFoundError**](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError) – If the YAML file does not exist at *path*.
+  * [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – If neither `omegaconf` nor `pyyaml` is installed.
