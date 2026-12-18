@@ -10,10 +10,10 @@ dependencies:
   # Configuration and file handling
   - omegaconf              # configuration management tool
   # Development tools
-  - black                  # code formatting
-  - mypy                   # static type checking
+  - black==26.10.1         # code formatting
+  - mypy==2.4.1            # static type checking
   - mypy_extensions
-  - pylint                 # code linting
+  - pylint==4.1.3          # code linting
   - pyright                # code linting
   # Testing
   - pytest
