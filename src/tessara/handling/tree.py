@@ -11,9 +11,13 @@ from dataclasses import dataclass
 from typing import Any, Iterator
 
 from tessara.core.errors.handling import UnknownParameterError
-from tessara.core.parameters import Param, ParamGrid, ParameterSet, resolve_path
-
-ParameterNode = Param | ParamGrid | ParameterSet
+from tessara.core.parameters import (
+    Param,
+    ParameterNode,
+    ParameterSet,
+    ParamGrid,
+    resolve_path,
+)
 
 
 @dataclass(frozen=True)
@@ -113,15 +117,14 @@ class ParameterTree:
         node : ParameterNode
             New node to insert at the given path.
         """
-        # The data hold each kind of node, whereas `ParameterSet` declares only `Param`.
         parts = path.split(".")
         if len(parts) == 1:
-            self.root.data[parts[0]] = node  # type: ignore[assignment]
+            self.root.data[parts[0]] = node
             return
         parent = resolve_path(self.root, ".".join(parts[:-1]))
         if not isinstance(parent, ParameterSet):
             raise UnknownParameterError(f"No parameter '{path}' in the ParameterSet.")
-        parent.data[parts[-1]] = node  # type: ignore[assignment]
+        parent.data[parts[-1]] = node
 
     @staticmethod
     def merge(original: ParameterSet, other: ParameterSet, override: bool = False) -> ParameterSet:

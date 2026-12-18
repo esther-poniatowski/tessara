@@ -41,6 +41,30 @@ class ValidationError(Exception):
         """
         return "Invalid value(s)"
 
+    @staticmethod
+    def from_exception(exception: Exception) -> "ValidationError":
+        """Express any exception returned by a rule as a validation error.
+
+        A rule that follows ``RuleProtocol`` without inheriting from ``Rule`` may return any
+        exception.
+
+        Parameters
+        ----------
+        exception : Exception
+            Exception returned by the rule.
+
+        Returns
+        -------
+        ValidationError
+            The exception itself if it is a validation error. Otherwise, a new error with the same
+            message, or with the name of its type if it has none, whose cause is the exception.
+        """
+        if isinstance(exception, ValidationError):
+            return exception
+        error = ValidationError(str(exception) or type(exception).__name__)
+        error.__cause__ = exception
+        return error
+
 
 # --- Single Value Validation Errors ---------------------------------------------------------------
 

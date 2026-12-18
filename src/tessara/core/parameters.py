@@ -11,12 +11,13 @@ from collections import UserDict
 from collections.abc import Generator, Iterable
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import Any, Optional, Self, Dict, List
+from typing import Any, Optional, Self, Dict, List, TypeAlias
 
 from tessara.core.errors.handling import (
     OverrideParameterError,
     UnknownParameterError,
 )
+from tessara.core.errors.validation import ValidationError
 from tessara.core.types import (
     RuleProtocol,
     MultiValueRuleProtocol,
@@ -57,6 +58,9 @@ class _Unset:
 
 _UNSET = _Unset()
 
+ParameterNode: TypeAlias = "Param | ParamGrid | ParameterSet"
+"""Node that a ``ParameterSet`` holds under a name."""
+
 
 @dataclass(frozen=True)
 class SweepMaterializationPolicy:
@@ -72,7 +76,7 @@ class SweepMaterializationPolicy:
 def resolve_path(
     params: "ParameterSet",
     path: str,
-) -> "Param | ParameterSet":
+) -> ParameterNode:
     """
     Traverse a nested ParameterSet structure using a dot-separated path.
 
@@ -86,7 +90,7 @@ def resolve_path(
 
     Returns
     -------
-    Param | ParameterSet
+    Param | ParamGrid | ParameterSet
         The resolved object at the end of the path.
 
     Raises
@@ -95,7 +99,7 @@ def resolve_path(
         If any segment of the path does not exist in the structure.
     """
     parts = path.split(".")
-    obj: Param | ParameterSet = params
+    obj: ParameterNode = params
     for part in parts:
         if isinstance(obj, ParameterSet) and part in obj.data:
             obj = obj.data[part]
@@ -219,7 +223,7 @@ class Param:
         for rule in self.rules:
             error = rule.get_error(value)
             if error is not None:
-                raise error
+                raise ValidationError.from_exception(error)
 
     @property
     def value(self) -> Any:
@@ -361,7 +365,7 @@ class Param:
 # --- ParameterSet Class ---------------------------------------------------------------------------
 
 
-class ParameterSet(UserDict[str, Param]):
+class ParameterSet(UserDict[str, ParameterNode]):
     """
     Manage a collection of parameters.
 
@@ -450,8 +454,7 @@ class ParameterSet(UserDict[str, Param]):
         if name in self.data:
             raise OverrideParameterError(f"Parameter '{name}' already exists in the ParameterSet.")
         if isinstance(param, (Param, ParameterSet, ParamGrid)):
-            # The data also hold nested sets and grids, which the base class does not state.
-            self.data[name] = param  # type: ignore[assignment]
+            self.data[name] = param
         else:  # convert to Param object with the provided value as the default
             self.data[name] = Param(default=param)
 
@@ -480,11 +483,11 @@ class ParameterSet(UserDict[str, Param]):
         """
         self.add(name, param)
 
-    def __getattr__(self, name: str) -> "Param | ParameterSet":
+    def __getattr__(self, name: str) -> ParameterNode:
         """
         Access parameters or nested ParameterSets using dot notation.
 
-        Always returns the ``Param`` or ``ParameterSet`` object itself, never its raw value.
+        Always returns the ``Param``, ``ParamGrid`` or ``ParameterSet`` object, never a raw value.
         Use ``.get()`` on the returned Param to obtain the value.
 
         Parameters
@@ -495,8 +498,8 @@ class ParameterSet(UserDict[str, Param]):
 
         Returns
         -------
-        Param | ParameterSet
-            The parameter or nested set registered under *name*.
+        Param | ParamGrid | ParameterSet
+            The parameter, grid or nested set registered under *name*.
 
         Raises
         ------
@@ -596,8 +599,16 @@ class ParameterSet(UserDict[str, Param]):
         -------
         Any
             The current value if set, otherwise the default.
+
+        Raises
+        ------
+        UnknownParameterError
+            If *name* designates a nested set or a grid, which hold no single value.
         """
-        return self[name].get()
+        node = self[name]
+        if not isinstance(node, Param):
+            raise UnknownParameterError(f"'{name}' does not resolve to a parameter value.")
+        return node.get()
 
     def get_value(self, name: str) -> Any:
         """
@@ -677,6 +688,11 @@ class ParameterSet(UserDict[str, Param]):
         rule : RuleProtocol
             Validation rule to apply to the parameter.
 
+        Raises
+        ------
+        UnknownParameterError
+            If *target* designates no parameter, or a nested set.
+
         Examples
         --------
         Add a custom rule to a parameter:
@@ -686,10 +702,10 @@ class ParameterSet(UserDict[str, Param]):
         ...     return value % 2 == 0
         >>> params.register_rule('param1', CustomRule(is_even))
         """
-        if target in self.data:
-            self.data[target].register_rule(rule)
-        else:
+        node = self.data.get(target)
+        if not isinstance(node, (Param, ParamGrid)):
             raise UnknownParameterError(f"No parameter '{target}' in the ParameterSet.")
+        node.register_rule(rule)
 
     def register_relation_rule(self, rule: MultiValueRuleProtocol, targets: Targets) -> None:
         """
@@ -821,9 +837,8 @@ class ParameterSet(UserDict[str, Param]):
             if isinstance(value, dict):
                 # Check if it's a nested ParameterSet or a Param serialization
                 if values_only or not any(k in value for k in ("value", "default", "rules")):
-                    # Nested dictionary -> nested ParameterSet, which the base class does not state
-                    nested = cls.from_dict(value, values_only=values_only)
-                    params.data[name] = nested  # type: ignore[assignment]
+                    # Nested dictionary -> nested ParameterSet
+                    params.data[name] = cls.from_dict(value, values_only=values_only)
                 else:
                     # Param serialization format
                     params.data[name] = Param.from_dict(value)

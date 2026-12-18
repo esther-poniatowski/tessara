@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from tessara.core.errors.handling import UnknownParameterError
 from tessara.core.parameters import Param, ParamGrid, ParameterSet
 from tessara.validation.rules import (
     TypeRule,
@@ -388,6 +389,37 @@ class TestParameterSetRelationRules:
 
 
 # --- Tests for composite validation rules ---------------------------------------------------------
+
+
+class TestNodesWithoutValue:
+    """A nested set and a grid are nodes of a set, and neither holds a single value."""
+
+    @pytest.fixture(name="params")
+    def fixture_params(self) -> ParameterSet:
+        """Set with a nested set and a grid."""
+        return ParameterSet(
+            model=ParameterSet(lr=Param(default=0.1)),
+            batch=ParamGrid(Param(), sweep_values=[1, 2]),
+        )
+
+    @pytest.mark.parametrize("name", ["model", "batch"])
+    def test_get_names_the_node(self, params, name):
+        """Reading a value raises the documented error, which names the node."""
+        with pytest.raises(UnknownParameterError, match=name):
+            params.get(name)
+        with pytest.raises(UnknownParameterError, match=name):
+            params.get_value(name)
+
+    def test_register_rule_refuses_a_nested_set(self, params):
+        """A rule on one value has no target in a nested set."""
+        with pytest.raises(UnknownParameterError, match="model"):
+            params.register_rule("model", TypeRule(int))
+
+    def test_register_rule_reaches_the_parameter_of_a_grid(self, params):
+        """A grid delegates the rule to its parameter."""
+        rule = TypeRule(int)
+        params.register_rule("batch", rule)
+        assert params.batch.param.rules == [rule]
 
 
 class TestCompositeRules:
