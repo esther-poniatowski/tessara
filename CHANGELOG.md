@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ParameterSet.get` and `ParameterSet.get_value` raise the documented `UnknownParameterError` for a
   nested set or a grid, and `ParameterSet.register_rule` for a nested set, instead of a `TypeError` or
   an `AttributeError`.
+- A sweep, and `ParameterTree.iter_leaf_nodes`, traverse a set that holds an empty nested set. The
+  traversal returned to the root and stopped with a `RecursionError`.
 
 ### Changed
 

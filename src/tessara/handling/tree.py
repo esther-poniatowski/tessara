@@ -98,7 +98,7 @@ class ParameterTree:
         tuple[str, ParameterNode]
             Dotted path and corresponding leaf node.
         """
-        current = params or self.root
+        current = self.root if params is None else params
         for key in sorted(current.data.keys()):
             node = current.data[key]
             path = ".".join(prefix + (key,))

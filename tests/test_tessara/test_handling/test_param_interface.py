@@ -20,6 +20,7 @@ from tessara.handling.param_interface import (
     ParamComposer,
     ParamSweeper,
 )
+from tessara.handling.tree import ParameterTree
 from tessara.validation.rules import TypeRule
 
 # --- Tests for ParamAssigner ----------------------------------------------------------------------
@@ -350,6 +351,30 @@ class TestParamSweeper:
         # Modifying one shouldn't affect others
         combinations[0]["epochs"] = Param(default=999)
         assert "epochs" not in combinations[1].data
+
+    def test_sweep_with_an_empty_nested_set(self):
+        """An empty nested set holds no grid, and stays empty in each combination."""
+        params = ParameterSet(
+            lr=ParamGrid(Param(), sweep_values=[0.01, 0.001]),
+            model=ParameterSet(options=ParameterSet()),
+        )
+        sweeper = ParamSweeper(params)
+        assert len(sweeper) == 2
+        assert [combo.to_dict(values_only=True) for combo in sweeper] == [
+            {"lr": 0.01, "model": {"options": {}}},
+            {"lr": 0.001, "model": {"options": {}}},
+        ]
+
+
+class TestParameterTree:
+    """Tests for the traversal of nested sets."""
+
+    def test_iter_leaf_nodes_of_an_empty_nested_set(self):
+        """An empty nested set yields no leaf, as an empty root."""
+        params = ParameterSet(a=Param(default=1), empty=ParameterSet())
+        assert [path for path, _ in ParameterTree(params).iter_leaf_nodes()] == ["a"]
+        assert not list(ParameterTree(params).iter_leaf_nodes(ParameterSet()))
+        assert not list(ParameterTree(ParameterSet()).iter_leaf_nodes())
 
 
 if __name__ == "__main__":
