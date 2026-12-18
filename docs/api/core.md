@@ -33,6 +33,12 @@ Parameters support validation rules via the `rules` attribute. Nested
 `param.set(value, strict=True)`. Use `param.is_set` to distinguish between
 “not set” and “explicitly set to None”.
 
+<a id="tessara.core.parameters.ParameterNode"></a>
+
+### tessara.core.parameters.ParameterNode *: [TypeAlias](https://docs.python.org/3/library/typing.html#typing.TypeAlias)* *= 'Param | ParamGrid | ParameterSet'*
+
+Node that a `ParameterSet` holds under a name.
+
 <a id="tessara.core.parameters.SweepMaterializationPolicy"></a>
 
 ### *class* tessara.core.parameters.SweepMaterializationPolicy(strict=True)
@@ -60,7 +66,7 @@ Traverse a nested ParameterSet structure using a dot-separated path.
 * **Returns:**
   The resolved object at the end of the path.
 * **Return type:**
-  [Param](#tessara.core.parameters.Param) | [ParameterSet](#tessara.core.parameters.ParameterSet)
+  [Param](#tessara.core.parameters.Param) | [ParamGrid](#tessara.core.parameters.ParamGrid) | [ParameterSet](#tessara.core.parameters.ParameterSet)
 * **Raises:**
   [**UnknownParameterError**](#tessara.core.errors.handling.UnknownParameterError) – If any segment of the path does not exist in the structure.
 
@@ -262,7 +268,7 @@ Create a Param instance from a dictionary.
 
 ### *class* tessara.core.parameters.ParameterSet(\*args, relation_rules=None, \*\*kwargs)
 
-Bases: [`UserDict`](https://docs.python.org/3/library/collections.html#collections.UserDict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Param`](#tessara.core.parameters.Param)]
+Bases: [`UserDict`](https://docs.python.org/3/library/collections.html#collections.UserDict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), Param | ParamGrid | ParameterSet]
 
 Manage a collection of parameters.
 
@@ -352,6 +358,8 @@ Retrieve the *value* of a parameter by its name.
   The current value if set, otherwise the default.
 * **Return type:**
   Any
+* **Raises:**
+  [**UnknownParameterError**](#tessara.core.errors.handling.UnknownParameterError) – If *name* designates a nested set or a grid, which hold no single value.
 
 <a id="tessara.core.parameters.ParameterSet.get_value"></a>
 
@@ -391,6 +399,8 @@ Register a rule for a specific parameter already present in the set.
 * **Parameters:**
   * **target** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of the parameter targeted by the rule.
   * **rule** ([*RuleProtocol*](#tessara.core.types.RuleProtocol)) – Validation rule to apply to the parameter.
+* **Raises:**
+  [**UnknownParameterError**](#tessara.core.errors.handling.UnknownParameterError) – If *target* designates no parameter, or a nested set.
 
 ### Examples
 
@@ -763,6 +773,23 @@ Default implementation: Static message.
   Human-readable error message.
 * **Return type:**
   [str](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+<a id="tessara.core.errors.validation.ValidationError.from_exception"></a>
+
+#### *static* from_exception(exception)
+
+Express any exception returned by a rule as a validation error.
+
+A rule that follows `RuleProtocol` without inheriting from `Rule` may return any
+exception.
+
+* **Parameters:**
+  **exception** ([*Exception*](https://docs.python.org/3/builtins/exceptions.html#Exception)) – Exception returned by the rule.
+* **Returns:**
+  The exception itself if it is a validation error. Otherwise, a new error with the same
+  message, or with the name of its type if it has none, whose cause is the exception.
+* **Return type:**
+  [ValidationError](#tessara.core.errors.validation.ValidationError)
 
 <a id="tessara.core.errors.validation.TypeValidationError"></a>
 

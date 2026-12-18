@@ -118,7 +118,9 @@ params.remove("optimizer")
 ## Validate with Rules
 
 Every rule implements `check(value) -> bool` and
-`get_error(value) -> ValidationError | None`.
+`get_error(value) -> ValidationError | None`. A rule of your own can instead follow
+`RuleProtocol`, whose `get_error` returns any exception: the validation converts it to a
+`ValidationError` with the same message.
 
 ### Built-in Single-Value Rules
 
@@ -252,6 +254,10 @@ from tessara.validation.validator import Validator
 valid = Validator(params).validate()  # returns True or False
 ```
 
+The rules of nested sets are included, and the report names their parameters by dotted paths, such as
+`model.hidden_size`. A rule on a `ParamGrid` has to hold for each of its sweep values, and a relation
+between several grids for each combination of their values.
+
 In strict mode, `validate()` raises `GlobalValidationError` on failure:
 
 ```python
@@ -354,7 +360,8 @@ params.model.hidden_size.get() # 512
 assigner.from_yaml("config.yaml")
 ```
 
-The YAML file mirrors the parameter structure:
+The YAML file mirrors the parameter structure. A file that holds a list instead of a mapping
+raises `TypeError`:
 
 ```yaml
 lr: 0.001

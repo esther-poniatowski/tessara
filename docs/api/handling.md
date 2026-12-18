@@ -513,3 +513,4 @@ Load configuration from YAML with optional OmegaConf resolution.
 * **Raises:**
   * [**FileNotFoundError**](https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError) – If the YAML file does not exist at *path*.
   * [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – If neither `omegaconf` nor `pyyaml` is installed.
+  * [**TypeError**](https://docs.python.org/3/builtins/exceptions.html#TypeError) – If the file holds a list, or a single value that PyYAML reads, instead of a mapping.

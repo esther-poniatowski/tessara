@@ -1090,6 +1090,7 @@ Retrieve target values from the ParameterSet instance.
   values in the same order.
   If the targets are specified in a dictionary, the method returns a dictionary of values
   with the same keys.
+  The value of a grid is the list of its sweep values.
 * **Return type:**
   Values
 
@@ -1099,10 +1100,13 @@ Retrieve target values from the ParameterSet instance.
 
 Perform a single check of input values against a rule.
 
+A grid stands for several parameters, so the rule has to hold for each of its sweep values,
+or for each combination if the rule targets several grids.
+
 * **Parameters:**
   **params** ([*ParameterSet*](core.md#tessara.core.parameters.ParameterSet)) – Set of parameters to validate, containing Param instances named as the targets.
 * **Returns:**
-  **error** – If the check fails, it provides an error summarizing the failure.
+  **error** – If the check fails, it provides an error summarizing the first failure.
   If the check passes, it returns None.
 * **Return type:**
   [ValidationError](core.md#tessara.core.errors.validation.ValidationError) | None
@@ -1153,6 +1157,9 @@ Checks are dynamically generated based on the rules associated with the paramete
 
 1. Check type and constraints of individual parameters (parameter-specific rules).
 2. Check relationships between parameters (global rules).
+
+Both steps apply to each nested set at its place among the parameters. Their targets are the
+dotted paths of the nested parameters.
 
 * **Returns:**
   Checks to perform on the parameters, before any filtering.
