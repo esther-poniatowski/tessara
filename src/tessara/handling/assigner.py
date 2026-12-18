@@ -278,7 +278,7 @@ class ParamAssigner:
     >>> params = ParameterSet(lr=Param(default=0.01), epochs=Param(default=100))
     >>> assigner = ParamAssigner(params)
     >>> assigner.set('lr', 0.001)
-    >>> params.lr
+    >>> params.lr.get()
     0.001
 
     Load from YAML file:

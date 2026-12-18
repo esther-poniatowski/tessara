@@ -64,15 +64,17 @@ subtle bugs.
 ## Quick Start
 
 ```python
-from tessara import ParamSet, Param
+from tessara.core.parameters import Param, ParameterSet
+from tessara.validation.rules import RangeRule, TypeRule
+from tessara.validation.validator import Validator
 
-class ModelParams(ParamSet):
-    learning_rate = Param(default=0.01, bounds=(1e-5, 1.0))
-    epochs = Param(default=100, type=int)
-    hidden_size = Param(default=256, type=int)
-
-params = ModelParams()
+params = ParameterSet(
+    learning_rate=Param(default=0.01, rules=[RangeRule(ge=1e-5, le=1.0)]),
+    epochs=Param(default=100, rules=[TypeRule(int)]),
+    hidden_size=Param(default=256, rules=[TypeRule(int)]),
+)
 params.learning_rate = 0.001
+Validator(params).validate()  # True
 ```
 
 ---

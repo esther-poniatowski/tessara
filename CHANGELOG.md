@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Validator.filter` accept the types of the rules, as documented, besides the rules themselves. With
   `include_only`, a type selected no check, so the validation passed without any check; with
   `exclude`, it removed none.
+- The concept guide, the usage guide and the README name the classes and the arguments that exist.
 
 ### Changed
 

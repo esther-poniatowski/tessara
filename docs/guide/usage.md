@@ -26,7 +26,7 @@ params = ParameterSet(
 Plain values passed to `ParameterSet` are auto-wrapped as `Param(default=value)`:
 
 ```python
-params = ParameterSet(learning_rate=0.01, epochs=100)
+plain = ParameterSet(learning_rate=0.01, epochs=100)
 ```
 
 ## Get and Set Values
@@ -280,9 +280,11 @@ for entry in validator.recorder.get_report():
     print(entry.rule, entry.targets, entry.success, entry.message)
 ```
 
-Filter checks by rule type with `include_only` or `exclude`:
+Filter checks by rule type with `include_only` or `exclude`. Both also accept rule instances:
 
 ```python
+from tessara.validation.rules import PatternRule, TypeRule
+
 validator.validate(include_only=[TypeRule])
 validator.validate(exclude=[PatternRule])
 ```
@@ -441,8 +443,8 @@ len(sweeper)  # 6
 
 for combo in sweeper:
     print(combo.to_dict(values_only=True))
-# {'batch_size': 32, 'epochs': 100, 'lr': 0.01}
-# {'batch_size': 32, 'epochs': 100, 'lr': 0.001}
+# {'lr': 0.01, 'batch_size': 32, 'epochs': 100}
+# {'lr': 0.001, 'batch_size': 32, 'epochs': 100}
 # ...
 ```
 
@@ -464,6 +466,8 @@ assigner.from_dict({"lr": [0.1, 0.01], "batch_size": [16, 32, 64]})
 dictionaries. `from_dict()` reconstructs the objects.
 
 ```python
+params = ParameterSet(lr=Param(default=0.01), epochs=Param(default=100))
+
 data = params.to_dict()
 # {'lr': {'value': None, 'default': 0.01, 'rules': [...]}, ...}
 
