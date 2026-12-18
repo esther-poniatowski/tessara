@@ -154,3 +154,40 @@ def test_relation_targets_are_independent_of_the_argument(targets: Any) -> None:
     params.register_relation_rule(MultiValueRule(below), targets)
     targets.clear()
     assert Validator(params).validate() is True
+
+
+# --- Selection of the rules -----------------------------------------------------------------------
+
+
+@pytest.fixture(name="mixed")
+def fixture_mixed() -> Validator:
+    """Validator of a parameter that satisfies its `TypeRule` and fails its `RangeRule`."""
+    return Validator(ParameterSet(size=Param(default=5, rules=[TypeRule(int), RangeRule(le=3)])))
+
+
+def checked(validator: Validator) -> list[str]:
+    """Return the names of the rules that the last validation checked."""
+    return [entry.rule for entry in validator.recorder.get_report()]
+
+
+@pytest.mark.parametrize("wrap", [list, iter], ids=["list", "iterator"])
+def test_validate_selects_rules_by_type(mixed: Validator, wrap: Any) -> None:
+    """`include_only` and `exclude` take types of rules, from any iterable."""
+    assert mixed.validate(include_only=wrap([RangeRule])) is False
+    assert checked(mixed) == ["RangeRule"]
+    assert mixed.validate(include_only=wrap([TypeRule])) is True
+    assert checked(mixed) == ["TypeRule"]
+    assert mixed.validate(exclude=wrap([RangeRule])) is True
+    assert checked(mixed) == ["TypeRule"]
+
+
+@pytest.mark.parametrize("wrap", [list, iter], ids=["list", "iterator"])
+def test_validate_selects_rules_by_instance(mixed: Validator, wrap: Any) -> None:
+    """`include_only` and `exclude` also take the rules themselves."""
+    type_rule, range_rule = mixed.params.data["size"].rules
+    mixed.validate(include_only=wrap([range_rule]))
+    assert checked(mixed) == ["RangeRule"]
+    mixed.validate(exclude=wrap([range_rule]))
+    assert checked(mixed) == ["TypeRule"]
+    mixed.validate(include_only=wrap([type_rule, range_rule]))
+    assert checked(mixed) == ["TypeRule", "RangeRule"]

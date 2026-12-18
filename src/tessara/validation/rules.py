@@ -1148,7 +1148,7 @@ class MultiValueRule(Rule[RelationValidationError]):  # pylint: disable=abstract
 
     >>> def is_greater_than(x, y):
     ...     return x > y
-    >>> rule = RelationalRule(is_greater_than)
+    >>> rule = MultiValueRule(is_greater_than)
 
     Pass values as positional arguments:
 

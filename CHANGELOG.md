@@ -36,6 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   generator of sweep values by the first traversal.
 - `ParamComposer.set_precedence` keeps the names that a generator provides. The check consumed them,
   and the composed set was empty.
+- **Breaking:** The arguments `include_only` and `exclude` of `Validator.validate` and
+  `Validator.filter` accept the types of the rules, as documented, besides the rules themselves. With
+  `include_only`, a type selected no check, so the validation passed without any check; with
+  `exclude`, it removed none.
 
 ### Changed
 

@@ -19,6 +19,10 @@ Values = List[Any] | Dict[str, Any]
 """Type alias for values to validate against a rule, retrieved from the target names."""
 
 
+RuleSelection = Iterable[Rule[Any] | type[Rule[Any]]]
+"""Type alias for a choice of rules, each designated by its type or by itself."""
+
+
 # --- Event Tacking --------------------------------------------------------------------------------
 
 
@@ -334,12 +338,34 @@ class Validator:
                 paths = [f"{prefix}{name}" for name in targets]
             yield Checker(relation, paths)  # type: ignore[arg-type]
 
+    @staticmethod
+    def _apply(checks: List[Checker], selection: RuleSelection, keep: bool) -> List[Checker]:
+        """Keep or remove the checks of the selected rules.
+
+        Arguments
+        ---------
+        checks : List[Checker]
+            Checks to filter.
+        selection : RuleSelection
+            Types of rules, which include their subclasses, or rules.
+        keep : bool
+            Whether to keep the checks of the selected rules, instead of removing them.
+
+        Returns
+        -------
+        List[Checker]
+            Filtered checks.
+        """
+        items = list(selection)  # each check reads the whole selection
+        types = tuple(item for item in items if isinstance(item, type))
+        return [chk for chk in checks if (isinstance(chk.rule, types) or chk.rule in items) is keep]
+
     # `filter` is a public name of the validator.
     @staticmethod
     def filter(  # pylint: disable=disallowed-name
         checks: List[Checker],
-        include_only: Optional[Iterable[Rule[Any]]] = None,
-        exclude: Optional[Iterable[Rule[Any]]] = None,
+        include_only: Optional[RuleSelection] = None,
+        exclude: Optional[RuleSelection] = None,
     ) -> List[Checker]:
         """
         Filter the checks to perform on the parameters based on the rule type.
@@ -348,11 +374,12 @@ class Validator:
         ---------
         checks : List[Checker]
             Checks to filter based on the rule type.
-        include_only : Iterable[Rule]
-            Rule types to include exclusively in the checks. It takes precedence over the
-            ``exclude`` argument if both are provided.
-        exclude : Iterable[Rule]
-            Rule types to exclude from the checks, if the ``only`` argument is not provided.
+        include_only : Iterable[type[Rule] | Rule]
+            Rule types to include exclusively in the checks, such as ``TypeRule``, or rules
+            themselves. It takes precedence over the ``exclude`` argument if both are provided.
+        exclude : Iterable[type[Rule] | Rule]
+            Rule types, or rules, to exclude from the checks, if the ``include_only`` argument is
+            not provided.
 
         Returns
         -------
@@ -360,15 +387,15 @@ class Validator:
             Filtered checks.
         """
         if include_only:
-            return [chk for chk in checks if chk.rule in include_only]
+            return Validator._apply(checks, include_only, keep=True)
         if exclude:
-            return [chk for chk in checks if chk.rule not in exclude]
+            return Validator._apply(checks, exclude, keep=False)
         return checks
 
     def validate(
         self,
-        include_only: Optional[Iterable[Rule[Any]]] = None,
-        exclude: Optional[Iterable[Rule[Any]]] = None,
+        include_only: Optional[RuleSelection] = None,
+        exclude: Optional[RuleSelection] = None,
     ) -> bool:
         """
         Execute the full validation process over a set of parameters and rules.
@@ -382,10 +409,10 @@ class Validator:
 
         Parameters
         ----------
-        include_only : Iterable[Rule], optional
-            Rule types to include exclusively.
-        exclude : Iterable[Rule], optional
-            Rule types to exclude.
+        include_only : Iterable[type[Rule] | Rule], optional
+            Rule types, or rules, to include exclusively.
+        exclude : Iterable[type[Rule] | Rule], optional
+            Rule types, or rules, to exclude.
 
         Returns
         -------

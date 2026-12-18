@@ -888,7 +888,7 @@ Define a rule that checks if one parameter is greater than another:
 ```pycon
 >>> def is_greater_than(x, y):
 ...     return x > y
->>> rule = RelationalRule(is_greater_than)
+>>> rule = MultiValueRule(is_greater_than)
 ```
 
 Pass values as positional arguments:
@@ -951,6 +951,14 @@ higher-level component that aggregates the outcomes of multiple rules.
 Type alias for values to validate against a rule, retrieved from the target names.
 
 alias of [`List`](https://docs.python.org/3/library/typing.html#typing.List)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+<a id="tessara.validation.validator.RuleSelection"></a>
+
+### tessara.validation.validator.RuleSelection
+
+Type alias for a choice of rules, each designated by its type or by itself.
+
+alias of [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`Rule`](#tessara.validation.rules.Rule)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)] | [`type`](https://docs.python.org/3/builtins/functions.html#type)[[`Rule`](#tessara.validation.rules.Rule)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]]
 
 <a id="tessara.validation.validator.ReportEntry"></a>
 
@@ -1174,9 +1182,10 @@ Filter the checks to perform on the parameters based on the rule type.
 
 * **Parameters:**
   * **checks** (*List* *[*[*Checker*](#tessara.validation.validator.Checker) *]*) – Checks to filter based on the rule type.
-  * **include_only** (*Iterable* *[*[*Rule*](#tessara.validation.rules.Rule) *]*) – Rule types to include exclusively in the checks. It takes precedence over the
-    `exclude` argument if both are provided.
-  * **exclude** (*Iterable* *[*[*Rule*](#tessara.validation.rules.Rule) *]*) – Rule types to exclude from the checks, if the `only` argument is not provided.
+  * **include_only** (*Iterable* *[*[*type*](https://docs.python.org/3/builtins/functions.html#type) *[*[*Rule*](#tessara.validation.rules.Rule) *]*  *|* [*Rule*](#tessara.validation.rules.Rule) *]*) – Rule types to include exclusively in the checks, such as `TypeRule`, or rules
+    themselves. It takes precedence over the `exclude` argument if both are provided.
+  * **exclude** (*Iterable* *[*[*type*](https://docs.python.org/3/builtins/functions.html#type) *[*[*Rule*](#tessara.validation.rules.Rule) *]*  *|* [*Rule*](#tessara.validation.rules.Rule) *]*) – Rule types, or rules, to exclude from the checks, if the `include_only` argument is
+    not provided.
 * **Returns:**
   Filtered checks.
 * **Return type:**
@@ -1196,8 +1205,8 @@ Execute the full validation process over a set of parameters and rules.
 6. Determine the global validation status (True if all rules passed).
 
 * **Parameters:**
-  * **include_only** (*Iterable* *[*[*Rule*](#tessara.validation.rules.Rule) *]* *,* *optional*) – Rule types to include exclusively.
-  * **exclude** (*Iterable* *[*[*Rule*](#tessara.validation.rules.Rule) *]* *,* *optional*) – Rule types to exclude.
+  * **include_only** (*Iterable* *[*[*type*](https://docs.python.org/3/builtins/functions.html#type) *[*[*Rule*](#tessara.validation.rules.Rule) *]*  *|* [*Rule*](#tessara.validation.rules.Rule) *]* *,* *optional*) – Rule types, or rules, to include exclusively.
+  * **exclude** (*Iterable* *[*[*type*](https://docs.python.org/3/builtins/functions.html#type) *[*[*Rule*](#tessara.validation.rules.Rule) *]*  *|* [*Rule*](#tessara.validation.rules.Rule) *]* *,* *optional*) – Rule types, or rules, to exclude.
 * **Returns:**
   True if all rules pass, False otherwise.
 * **Return type:**
